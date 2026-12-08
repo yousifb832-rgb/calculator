@@ -42,7 +42,7 @@ const CRITICAL = [
 ];
 const LAZY = [
   'tex/moon.jpg', 'tex/sun.jpg', 'tex/mars.jpg', 'tex/jupiter.jpg', 'tex/saturn.jpg', 'tex/saturn_ring.png',
-  'tex/neptune.jpg', 'audio/hit.mp3', 'audio/static.mp3', 'audio/boom.mp3', 'models/voyager.glb',
+  'tex/neptune.jpg', 'audio/hit.mp3', 'audio/static.mp3', 'audio/boom.mp3', 'models/voyager.gltf.json',
 ];
 
 const store = {

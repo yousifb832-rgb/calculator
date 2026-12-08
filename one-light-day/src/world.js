@@ -235,6 +235,30 @@ function shell(center, r, rs, color, intensity, twilight = 0) {
   return m;
 }
 
+// The model ships as glTF JSON with its buffer embedded, since the artifact host serves no .glb files.
+// Repack it as a GLB in memory so the loader reads the buffer directly instead of fetching a data: URI.
+function toGlb(bytes) {
+  if (String.fromCharCode(...new Uint8Array(bytes, 0, 4)) === 'glTF') return bytes;
+  const json = JSON.parse(new TextDecoder().decode(bytes));
+  const uri = json.buffers[0].uri;
+  const bin = atob(uri.slice(uri.indexOf(',') + 1));
+  delete json.buffers[0].uri;
+  const text = new TextEncoder().encode(JSON.stringify(json));
+  const jl = (text.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+  const out = new Uint8Array(28 + jl + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546c67, true); // "glTF"
+  dv.setUint32(4, 2, true);
+  dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true);
+  dv.setUint32(16, 0x4e4f534a, true); // "JSON"
+  out.fill(0x20, 20, 20 + jl);
+  out.set(text, 20);
+  dv.setUint32(20 + jl, bl, true);
+  dv.setUint32(24 + jl, 0x004e4942, true); // "BIN"
+  for (let i = 0, o = 28 + jl; i < bin.length; i++) out[o + i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
 export class World {
   constructor(canvas, { order, reduced, coarse }) {
     this.order = order;
@@ -616,7 +640,7 @@ export class World {
   }
 
   async setVoyager(buffer) {
-    const gltf = await new GLTFLoader().parseAsync(buffer, '');
+    const gltf = await new GLTFLoader().parseAsync(toGlb(buffer), '');
     const model = gltf.scene;
     model.rotation.x = Math.PI / 2; // dish (+Y in the file) turns to face Earth (+Z here)
     model.updateMatrixWorld(true);

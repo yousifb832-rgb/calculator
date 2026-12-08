@@ -12,7 +12,7 @@ export const SIZES = {
   "tex/saturn.jpg": 85303,
   "tex/saturn_ring.png": 12521,
   "tex/sun.jpg": 284622,
-  "models/voyager.glb": 957420,
+  "models/voyager.gltf.json": 1274665,
   "audio/ambient.mp3": 1056750,
   "audio/boom.mp3": 74637,
   "audio/hit.mp3": 60861,
