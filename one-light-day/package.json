@@ -1,0 +1,14 @@
+{
+  "name": "one-light-day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "data": "python3 tools/ephemeris.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lenis": "1.3.30",
+    "three": "0.187.0"
+  }
+}

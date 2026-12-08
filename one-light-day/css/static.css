@@ -1,0 +1,69 @@
+/* Plain reading layout, used when scripts or WebGL are unavailable. */
+#stage,
+.backdrop,
+#track,
+.ruler,
+.loader,
+.hud .readout,
+.hud .sound,
+.cue,
+.skip {
+  display: none !important;
+}
+
+html.is-loading {
+  overflow: auto;
+}
+
+.hud {
+  position: static;
+  display: block;
+  padding: var(--pad);
+}
+
+main {
+  display: grid;
+  gap: 4.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 10vh var(--pad) 14vh;
+}
+
+.panel,
+.quiet,
+.finale {
+  position: static;
+  width: auto;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  transform: none;
+  opacity: 1 !important;
+  pointer-events: auto;
+  background: none;
+  text-align: left;
+  text-shadow: none;
+}
+
+.quiet {
+  font-size: 1.75rem;
+}
+
+.hero-title {
+  position: static !important;
+  width: auto;
+  height: auto;
+  margin: 0 0 0.4em;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  font-size: clamp(2.75rem, 9vw, 4.75rem);
+  font-weight: 760;
+  font-stretch: 108%;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--tint);
+}
+.hero-title .nowrap {
+  white-space: nowrap;
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Light-Day</title>
+<meta name="claude:search" content="One Light-Day: a scroll-driven 3D trip at the speed of light from Earth past the Moon, Sun, Mars, Jupiter, Saturn, Neptune and the heliopause to Voyager 1, a full light-day away, with live NASA/JPL Horizons distances, sound, and a message you can send after it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Scroll to send a radio signal from Earth to Voyager 1, a full day of light away. Real distances, live.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<noscript><link rel="stylesheet" href="css/static.css"></noscript>
+</head>
+<body>
+<a class="skip" href="#message">Skip to the message</a>
+
+<div class="loader" id="loader" role="dialog" aria-modal="true" aria-labelledby="loader-title" aria-describedby="loader-line">
+  <h2 id="loader-title" class="visually-hidden">One light-day</h2>
+  <p class="loader-line" id="loader-line">A radio signal's trip from Earth to the farthest thing people have ever built.</p>
+  <div class="meter" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  <p class="loader-status" id="loader-status">Loading Earth</p>
+  <div class="loader-actions" hidden>
+    <button type="button" class="btn btn-primary" id="start-sound">Start with sound</button>
+    <button type="button" class="btn" id="start-quiet">Start in silence</button>
+    <button type="button" class="btn btn-primary" id="reload" hidden>Reload</button>
+  </div>
+</div>
+
+<div class="backdrop" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="home" aria-hidden="true"><span class="home-ring"></span><span class="home-label">Earth</span></div>
+
+<header class="hud" data-lock>
+  <p class="mark">One light-day</p>
+  <div class="readout">
+    <span class="readout-label">Light-time from Earth</span>
+    <span class="clock" id="clock">00:00:00.00</span>
+    <span class="km" id="km">0 km</span>
+  </div>
+  <button type="button" class="sound" id="sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5z" fill="currentColor"/>
+      <path class="wave" d="M15.6 9a4.4 4.4 0 0 1 0 6M18.2 6.6a7.9 7.9 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span class="visually-hidden">Sound</span>
+    <span class="sound-state" aria-hidden="true">Off</span>
+  </button>
+</header>
+
+<nav class="ruler" aria-label="Distance from Earth" data-lock>
+  <div class="ruler-line" aria-hidden="true"><span class="ruler-fill"></span></div>
+  <ol></ol>
+</nav>
+
+<main data-lock>
+  <section class="panel hero" data-id="earth" aria-labelledby="t-earth">
+    <h1 id="t-earth" class="hero-title">One <span class="nowrap">light-day</span></h1>
+    <p class="lede">On 19 November 2026, Voyager 1 drifted a full day of light away from Earth. Nothing people have built has ever been farther from home.</p>
+    <p class="cue">Scroll to send a signal after it</p>
+  </section>
+
+  <section class="panel" data-id="moon" aria-labelledby="t-moon">
+    <h2 class="title" id="t-moon"><span class="visually-hidden">The Moon: </span><span data-phrase="moon">About 1.3 seconds</span></h2>
+    <p>Moonlight is always a little more than a second old by the time you see it. It's also why Mission Control heard Apollo crews about 1.3 seconds after they spoke.</p>
+  </section>
+
+  <section class="panel" data-id="sun" aria-labelledby="t-sun">
+    <h2 class="title" id="t-sun"><span class="visually-hidden">The Sun: </span><span data-phrase="sun">About 8 minutes</span></h2>
+    <p>Your signal is now as far from Earth as the Sun is. The sunlight warming you right now left its surface about eight minutes ago.</p>
+  </section>
+
+  <section class="panel" data-id="mars" aria-labelledby="t-mars">
+    <h2 class="title" id="t-mars"><span class="visually-hidden">Mars: </span><span data-phrase="mars">Several minutes</span></h2>
+    <p>Depending on where both planets are, Mars sits 3 to 22 light-minutes away. That's why nobody drives a rover live: each day's moves are planned on Earth and sent up in one batch.</p>
+  </section>
+
+  <section class="panel" data-id="jupiter" aria-labelledby="t-jupiter">
+    <h2 class="title" id="t-jupiter"><span class="visually-hidden">Jupiter: </span><span data-phrase="jupiter">About 40 minutes</span></h2>
+    <p>Jupiter holds more than twice the mass of every other planet put together. Voyager 1 swung past it in March 1979 and used its gravity to pick up speed.</p>
+  </section>
+
+  <section class="panel" data-id="saturn" aria-labelledby="t-saturn">
+    <h2 class="title" id="t-saturn"><span class="visually-hidden">Saturn: </span><span data-phrase="saturn">About 75 minutes</span></h2>
+    <p>Its rings stretch across about 270,000 km yet are mostly only tens of metres thick. Voyager 1 flew past in November 1980, then turned up and out of the planets' plane for good.</p>
+  </section>
+
+  <section class="panel" data-id="neptune" aria-labelledby="t-neptune">
+    <h2 class="title" id="t-neptune"><span class="visually-hidden">Neptune: </span><span data-phrase="neptune">About 4 hours</span></h2>
+    <p>Winds here top 2,000 km/h, the fastest measured on any planet. Only one spacecraft has ever visited: Voyager 2, in August 1989.</p>
+  </section>
+
+  <p class="quiet">Past Neptune, it goes quiet.</p>
+  <p class="quiet">No more planets to pass.</p>
+  <p class="quiet">Light covers 1.08 billion km every hour.</p>
+  <p class="quiet">Keep going.</p>
+
+  <section class="panel" data-id="heliopause" aria-labelledby="t-heliopause">
+    <h2 class="title" id="t-heliopause"><span class="visually-hidden">The heliopause: </span>About 17 hours</h2>
+    <p>This is where the Sun's wind gives out and interstellar space begins. Voyager 1 crossed it on 25 August 2012, about 121 AU from the Sun.</p>
+  </section>
+
+  <section class="panel" data-id="voyager1" aria-labelledby="t-voyager1">
+    <h2 class="title" id="t-voyager1"><span class="visually-hidden">Voyager 1: </span><span data-phrase="voyager1">A full day</span></h2>
+    <p>Launched 5 September 1977 and still talking. Its radio runs on about 22 watts, roughly a fridge bulb, and every message to it takes a full day to arrive. On board: a gold-plated record of sounds and greetings from Earth.</p>
+  </section>
+
+  <section class="panel" data-id="lookback" aria-labelledby="t-lookback">
+    <h2 class="title" id="t-lookback">Look back</h2>
+    <p>That point of light is Earth, seen from where Voyager 1 is now. Everything you've ever known fits in it.</p>
+  </section>
+
+  <section class="panel finale" data-id="finale" id="message" aria-labelledby="t-finale">
+    <h2 class="title" id="t-finale">Send something after it</h2>
+    <p class="finale-intro">Write a message and transmit it. You'll see exactly when it would pass each world, and when it would catch up with Voyager 1.</p>
+    <form class="send" id="send" autocomplete="off">
+      <label for="msg">Your message</label>
+      <div class="send-row">
+        <input id="msg" name="msg" type="text" maxlength="140" placeholder="Hello from Earth" enterkeyhint="send">
+        <button type="submit" class="btn btn-primary">Transmit</button>
+      </div>
+    </form>
+    <div class="board" id="board" tabindex="-1" hidden data-lenis-prevent>
+      <p class="board-msg">“<span id="sent-text"></span>”</p>
+      <p class="board-meta">Transmitted <time id="sent-at"></time>. Right now it would be <strong id="sent-km">0 km</strong> from Earth.</p>
+      <table class="arrivals" id="arrivals">
+        <caption class="visually-hidden">When your message would reach each place</caption>
+        <thead class="visually-hidden"><tr><th scope="col">Place</th><th scope="col">Arrives</th><th scope="col">Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">This page can't reach space. A radio signal sent when you pressed Transmit would arrive on this schedule, give or take a few seconds.</p>
+      <button type="button" class="btn" id="again">Write another</button>
+    </div>
+  </section>
+</main>
+
+<div id="track" aria-hidden="true"></div>
+
+<footer class="credits" data-lock>
+  <h2>Sources</h2>
+  <ul>
+    <li>Distances: <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener noreferrer">NASA/JPL Horizons</a>, one reading a day for 2026 to 2028.</li>
+    <li>Voyager 1 model: <a href="https://sketchfab.com/3d-models/voyager-1-f626e0b2d37b46dab4c9433306720c4b" target="_blank" rel="noopener noreferrer">Sidharth1 on Sketchfab</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</li>
+    <li>Planet and Milky Way textures: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope</a>, CC BY 4.0.</li>
+    <li>Sounds from Freesound, CC0: ambience by <a href="https://freesound.org/s/455855/" target="_blank" rel="noopener noreferrer">Andrewkn</a>, beep by <a href="https://freesound.org/s/200813/" target="_blank" rel="noopener noreferrer">jotliner</a>, whoosh by <a href="https://freesound.org/s/351256/" target="_blank" rel="noopener noreferrer">Kinoton</a>, impacts by <a href="https://freesound.org/s/649445/" target="_blank" rel="noopener noreferrer">AudioPapkin</a>, static by <a href="https://freesound.org/s/524204/" target="_blank" rel="noopener noreferrer">JovianSounds</a>.</li>
+    <li>Type: Archivo by Omnibus-Type, SIL Open Font License.</li>
+    <li>Built with three.js and Lenis.</li>
+  </ul>
+  <button type="button" class="btn" id="home">Back to Earth</button>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
