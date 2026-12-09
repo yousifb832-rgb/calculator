@@ -42,21 +42,31 @@ export function defib() {
     });
     mesh(new THREE.PlaneGeometry(6.2, 1.55), new THREE.MeshBasicMaterial({ map: label, transparent: true, toneMapped: false, depthWrite: false }), p, { y: -4.6, z: 3.43 });
 
-    // a coiled cord running back out of frame
-    const base = new THREE.CatmullRomCurve3([tip.clone().add(v3(0, 0.6, 0.6)), v3(0, 9.4, 17), v3(side * 2, 4, 26), v3(side * 4, -10, 31), v3(side * 5, -32, 33)]);
-    const frames = base.computeFrenetFrames(700, false);
-    const pts = [];
-    for (let i = 0; i <= 700; i++) {
-      const t = i / 700, q = base.getPointAt(t), ang = t * Math.PI * 2 * 46;
-      const r = i < 14 ? 0.05 * i : 0.7; // starts straight out of the grip, then coils
-      pts.push(q.add(frames.normals[i].clone().multiplyScalar(Math.cos(ang) * r)).add(frames.binormals[i].clone().multiplyScalar(Math.sin(ang) * r)));
-    }
-    mesh(tube(pts, 0.24, { segs: 1400, radial: 6, tension: 0 }), cordMat, p).userData.noPreview = true;
-
     // place: contact faces turned toward each other, opened toward the camera like a book
     p.position.set(side * 7.2, 0, 0);
     p.rotation.y = side * (Math.PI / 2 + 0.5);
     p.rotation.z = side * 0.06;
+
+    // a coiled cord rising out of the grip and up out of frame, as if to the machine above.
+    // The path is set in the pair's own space so it never hangs across the text beside it.
+    p.updateMatrix();
+    const toLocal = p.matrix.clone().invert();
+    const above = (x, y, z) => v3(side * x, y, z).applyMatrix4(toLocal);
+    const base = new THREE.CatmullRomCurve3([
+      tip.clone().add(v3(0, 0.6, 0.6)),
+      tip.clone().add(dir.clone().multiplyScalar(3.2)),
+      above(19, 14, -12),
+      above(17, 24, -18),
+      above(15, 40, -22),
+    ]);
+    const frames = base.computeFrenetFrames(700, false);
+    const pts = [];
+    for (let i = 0; i <= 700; i++) {
+      const t = i / 700, q = base.getPointAt(t), ang = t * Math.PI * 2 * 36;
+      const r = i < 14 ? 0.05 * i : 0.7; // starts straight out of the grip, then coils
+      pts.push(q.add(frames.normals[i].clone().multiplyScalar(Math.cos(ang) * r)).add(frames.binormals[i].clone().multiplyScalar(Math.sin(ang) * r)));
+    }
+    mesh(tube(pts, 0.24, { segs: 1400, radial: 6, tension: 0 }), cordMat, p).userData.noPreview = true;
     group.add(p);
     paddles.push(p);
     plates.push(p);
