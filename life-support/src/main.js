@@ -196,11 +196,20 @@ function start(withSound) {
 }
 
 function setSound(on) {
-  sound.setEnabled(on);
   const b = $('#sound');
-  b.setAttribute('aria-pressed', String(on));
-  $('.sound-state', b).textContent = on ? 'On' : 'Off';
-  store.set('lifesupport-sound', on ? '1' : '0');
+  const show = (v) => {
+    b.setAttribute('aria-pressed', String(v));
+    $('.sound-state', b).textContent = v ? 'On' : 'Off';
+    store.set('lifesupport-sound', v ? '1' : '0');
+  };
+  show(on);
+  // started inside the click, as browsers require; if audio is refused the button says so
+  sound.setEnabled(on).then((started) => {
+    if (on && !started && sound.enabled) {
+      sound.enabled = false;
+      show(false);
+    }
+  });
 }
 
 function staticPage() {

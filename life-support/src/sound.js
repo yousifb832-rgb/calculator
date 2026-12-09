@@ -16,7 +16,13 @@ export class Sound {
     if (this.ctx) return this.ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
-    const ctx = (this.ctx = new AC());
+    let ctx;
+    try {
+      ctx = new AC();
+    } catch {
+      return null; // audio refused: the page carries on silently
+    }
+    this.ctx = ctx;
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
