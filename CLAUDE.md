@@ -5,7 +5,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 ## Memory
 
 - The owner asked on 9 December 2026: save anything important worth remembering (ideas, preferences, decisions) in this file or in a file it links to, and commit it straight to `main` so every new session sees it automatically. The repo is public, so never save passwords, keys or private details here.
-- `WEBSITE-IDEAS.md`: effects, libraries and design styles the owner saved for later. Read it before building a new website.
+- `WEBSITE-IDEAS.md`: effects, libraries and design styles the owner saved for later, plus topic ideas Claude suggested. Read it before building a new website.
 
 ## What the owner likes
 

@@ -56,3 +56,11 @@ The first three fit React projects only. For plain-JavaScript sites like ours, r
 - Use an infinite gallery for any topic with lots of pictures, such as space photos, animals, art or old maps.
 - Use zero gravity for a story about one person: they hover in the middle while their story floats around them.
 - In Life Support, each machine could dissolve into dust and form again as the next one.
+
+## Topic ideas Claude suggested (9 December 2026)
+
+1. **Did the future happen?** Predictions from the 1950s and 60s for the year 2000 (flying cars, robot maids, jetpacks, the video phone, dinner in a pill) appear as chrome retro-future objects. You guess whether each came true: if it did, it turns to dust and re-forms as today's version; if not, it blows away. Your score at the end. Retro futurism, dust hologram, kinetic type. Claude's pick.
+2. **Gone to dust: the Seven Wonders.** Each wonder forms from golden dust, then is lost the way history records it (earthquake, fire). The Hanging Gardens get the flower spiral. Only the Great Pyramid stays standing.
+3. **Zero G.** A day on the space station: flick the floating objects, tap them to learn how astronauts eat, sleep and wash; scrolling is one 92-minute orbit.
+4. **The dig.** Brush sand away to uncover real fossils from free 3D scans (the Smithsonian publishes many); the skeleton then forms from dust and you learn what the animal was.
+5. **The endless museum.** An infinite drag gallery of public-domain paintings (Art Institute of Chicago) with hidden cats to find.
