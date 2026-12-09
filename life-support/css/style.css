@@ -1,0 +1,981 @@
+/*
+  Life Support — design notes
+
+  Colour: each machine gets its own field, taken from where it lived. Walnut for Laennec's tube,
+  ward teal for the syringe, darkroom navy for the X-ray, pale ward green for the iron lung, blood for
+  the kidney, black for the defibrillator, graphite for the pacemaker, magnet blue for the MRI, and
+  the white of the MRI bore at the end. The monitor trace is bedside-monitor green; amber means charge.
+  Type: Saira (variable width and weight) for the giant words, numbers and labels; Newsreader for
+  the prose. Layout: a colour field with one giant word, the machine in 3D over it, the text on the
+  side away from the machine, and a bedside-monitor strip along the bottom that never stops.
+  Principle: one machine at a time, one heartbeat under everything.
+*/
+
+@font-face {
+  font-family: 'Saira';
+  src: url('../fonts/saira.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 50% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader-italic.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --field: #000;
+  --mega: #e9ece6;
+  --ink: #eef1ec;
+  --dim: #9aa39d;
+  --trace: #55f09a;
+  --amber: #ffb21e;
+  --display: 'Saira', 'Arial Narrow', system-ui, sans-serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --gutter: clamp(18px, 3.6vw, 56px);
+  --bar-h: 64px;
+  --strip-h: 64px;
+  color-scheme: dark;
+  background: var(--field);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(17px, 0.95rem + 0.25vw, 20px);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+}
+
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}
+
+/* ---------- the stacked layers ---------- */
+.field {
+  position: fixed;
+  inset: 0;
+  background: var(--field);
+  z-index: 0;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mega {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 0.78;
+  letter-spacing: -0.012em;
+  text-transform: uppercase;
+  color: var(--mega);
+  will-change: transform, opacity;
+}
+.mega span {
+  display: block;
+}
+/* on a phone the machine sits above centre, so the word goes up behind it
+   and the story below reads on clean ground */
+.portrait .mega {
+  top: 38%;
+}
+
+#stage {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: block;
+  width: 100vw;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+.tags {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 6;
+}
+
+/* soft fades under the bar and the monitor strip, so text scrolled beneath them stays out of the way */
+.shade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+.shade-top {
+  top: 0;
+  height: calc(var(--bar-h) + var(--safe-t) + 18px);
+  background: linear-gradient(to bottom, var(--field) 55%, color-mix(in srgb, var(--field) 0%, transparent));
+}
+.shade-bottom {
+  bottom: 0;
+  height: calc(var(--strip-h) + var(--safe-b) + 14px);
+  background: linear-gradient(to top, var(--field) 62%, color-mix(in srgb, var(--field) 0%, transparent));
+  opacity: 0;
+}
+.is-docked .shade-bottom {
+  opacity: 1;
+}
+
+#monitor {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#track {
+  pointer-events: none;
+}
+
+.safe-probe {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: env(safe-area-inset-bottom, 0px);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ---------- top bar: name, the eight stops, sound ---------- */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 3vw, 40px);
+  height: calc(var(--bar-h) + var(--safe-t));
+  padding: var(--safe-t) calc(var(--gutter) + var(--safe-r)) 0 calc(var(--gutter) + var(--safe-l));
+  font-family: var(--display);
+  color: var(--ink);
+}
+
+.brand {
+  flex: none;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ruler {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.ruler ol {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ruler button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.ruler button:hover,
+.ruler button[aria-current] {
+  color: var(--ink);
+}
+.r-year {
+  font-size: 14px;
+  font-weight: 600;
+  font-stretch: 90%;
+  font-variant-numeric: tabular-nums;
+}
+.r-name {
+  position: absolute;
+  top: calc(50% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  max-width: 160%;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.ruler button:hover .r-name,
+.ruler button:focus-visible .r-name,
+.ruler button[aria-current] .r-name {
+  opacity: 1;
+}
+.ruler-track {
+  position: absolute;
+  left: 6.25%;
+  right: 6.25%;
+  bottom: -6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--dim) 45%, transparent);
+}
+.ruler-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.sound {
+  flex: none;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 14px/1 var(--display);
+  cursor: pointer;
+}
+.sound .sound-state {
+  display: inline-block;
+  min-width: 2.2em;
+  color: var(--dim);
+  text-align: left;
+}
+.sound[aria-pressed='true'] .sound-state {
+  color: var(--trace);
+}
+
+/* ---------- bottom strip: the bedside monitor's numbers ---------- */
+.readouts {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: calc(var(--strip-h) + var(--safe-b));
+  padding: 0 calc(var(--gutter) + var(--safe-r)) var(--safe-b) calc(var(--gutter) + var(--safe-l));
+  font-family: var(--display);
+  opacity: 0;
+  pointer-events: none;
+}
+.ro {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.ro-label {
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.ro-num {
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 600;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ro-unit {
+  margin-left: 4px;
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+  font-stretch: 100%;
+}
+.ro-hr {
+  align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+.ro-hr .ro-num,
+.ro-hr .ro-label {
+  color: var(--trace);
+}
+.ro-hr .ro-num {
+  font-size: 36px;
+}
+
+/* ---------- labels on the machines ---------- */
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.tag-dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--field);
+}
+.tag-line {
+  position: absolute;
+  left: 6px;
+  top: -0.5px;
+  width: 34px;
+  height: 1px;
+  background: var(--ink);
+}
+.tag-text {
+  position: absolute;
+  left: 44px;
+  top: 0;
+  padding: 3px 8px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--field) 78%, transparent);
+  transform: translateY(-50%);
+}
+.tag.is-left .tag-line {
+  left: auto;
+  right: 6px;
+}
+.tag.is-left .tag-text {
+  left: auto;
+  right: 44px;
+}
+
+/* ---------- the text beats ---------- */
+.beat {
+  position: fixed;
+  top: calc(var(--bar-h) + var(--safe-t));
+  bottom: calc(var(--strip-h) + var(--safe-b));
+  left: calc(var(--gutter) + var(--safe-l));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(30rem, 34vw);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+/* Hidden beats stay in the page for screen readers, but only the one on
+   screen takes the pointer, so an unseen button can never be clicked. */
+.beat.is-on {
+  pointer-events: auto;
+}
+.beat:not(.is-on) * {
+  pointer-events: none !important;
+}
+.chapter[data-c='2'] .beat,
+.chapter[data-c='4'] .beat,
+.chapter[data-c='6'] .beat,
+.chapter[data-c='8'] .beat {
+  left: auto;
+  right: calc(var(--gutter) + var(--safe-r));
+}
+.beat p {
+  margin: 0 0 0.85em;
+  text-wrap: pretty;
+}
+.beat p:last-child {
+  margin-bottom: 0;
+}
+
+.year {
+  margin: 0 0 0.04em !important;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(64px, 8.4vw, 150px);
+  font-weight: 200;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  line-height: 0.86;
+}
+.beat h2 {
+  margin: 0 0 0.7em;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(20px, 1.55vw, 27px);
+  font-weight: 700;
+  font-stretch: 105%;
+  line-height: 1.1;
+}
+.hook {
+  font-size: clamp(21px, 1.6vw, 28px);
+  line-height: 1.33;
+  text-wrap: balance;
+}
+.kicker {
+  font-style: italic;
+}
+.stat {
+  font-size: 1.05em;
+}
+.stat-num {
+  display: block;
+  margin-bottom: 0.08em;
+  font-family: var(--display);
+  font-size: clamp(46px, 5vw, 88px);
+  font-weight: 800;
+  font-stretch: 72%;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+}
+
+/* the title screen */
+.title,
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.beat-hero {
+  top: calc(var(--bar-h) + var(--safe-t) + 2vh);
+  bottom: auto;
+  width: min(32rem, 44vw);
+}
+.lede {
+  font-size: clamp(21px, 1.7vw, 30px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.hint {
+  color: var(--dim);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- the defibrillator ---------- */
+.charge-wrap {
+  margin-top: 1.3em;
+}
+.charge {
+  position: relative;
+  min-width: 15.5em;
+  min-height: 60px;
+  padding: 14px 28px 18px;
+  overflow: hidden;
+  border: 2px solid var(--amber);
+  border-radius: 999px;
+  background: rgb(255 178 30 / 0.08);
+  color: #ffcf6e;
+  font: 700 19px/1.2 var(--display);
+  font-stretch: 105%;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  transition: background-color 0.15s, color 0.15s;
+}
+.charge-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: var(--amber);
+  transform: scaleX(var(--charge, 0));
+  transform-origin: left;
+}
+.charge-label {
+  position: relative;
+}
+.charge[data-state='full'] {
+  background: var(--amber);
+  color: #1d1300;
+}
+.charge[data-state='done'] {
+  border-color: color-mix(in srgb, var(--dim) 60%, transparent);
+  background: none;
+  color: var(--dim);
+  cursor: default;
+}
+.charge-status {
+  min-height: 3em;
+  margin-top: 0.8em !important;
+  color: var(--dim);
+  font-size: 0.92em;
+}
+
+/* ---------- the end ---------- */
+.chapter-end .beat {
+  top: calc(var(--bar-h) + var(--safe-t));
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  justify-content: flex-start;
+  padding: 7vh calc(var(--gutter) + var(--safe-r)) calc(var(--strip-h) + var(--safe-b) + 6vh) calc(var(--gutter) + var(--safe-l));
+  overflow-y: auto;
+}
+.end-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+.end-inner > * {
+  width: 100%;
+}
+.beat-end h2 {
+  margin: 0 0 0.3em;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(60px, 9.5vw, 170px);
+  font-weight: 900;
+  font-stretch: 78%;
+  letter-spacing: -0.015em;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+.end-inner {
+  max-width: min(72rem, 100%) !important;
+}
+.end-inner > :not(h2) {
+  max-width: 46rem;
+}
+.end-lede {
+  font-size: clamp(22px, 2vw, 32px);
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.counters {
+  margin-top: 4vh;
+}
+.counters-head {
+  margin-bottom: 0.6em !important;
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 700;
+}
+.counters dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 32px;
+  margin: 0;
+}
+@media (min-width: 1100px) {
+  .end-inner > .counters {
+    max-width: none;
+  }
+  .counters dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.counters dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.counters dt {
+  color: var(--dim);
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 500;
+}
+.counters dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(38px, 4.4vw, 68px);
+  font-weight: 700;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.counters-note {
+  margin-top: 1.2em !important;
+  color: var(--dim);
+  font-size: 0.85em;
+}
+.end-inner .again {
+  width: auto;
+  margin: 5vh 0 0;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--field);
+  font: 700 17px/1 var(--display);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sources {
+  margin-top: 5vh !important;
+  color: var(--dim);
+  font-size: 0.85em;
+  pointer-events: auto;
+}
+.sources summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sources ul {
+  margin: 0.4em 0 0;
+  padding-left: 1.1em;
+}
+.sources li {
+  margin-bottom: 0.4em;
+}
+
+/* ---------- loader ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  color: #eef1ec;
+  transition: opacity 0.9s, visibility 0.9s;
+}
+.loader.is-gone {
+  opacity: 0;
+  visibility: hidden;
+}
+.loader-inner {
+  width: min(32rem, 100%);
+}
+.loader-title {
+  margin: 0 0 0.25em;
+  font-family: var(--display);
+  font-size: clamp(48px, 9vw, 104px);
+  font-weight: 900;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+.loader-sub {
+  margin: 0 0 1.8em;
+  color: #a7b0aa;
+}
+.meter {
+  height: 2px;
+  background: rgb(255 255 255 / 0.16);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: #55f09a;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s;
+}
+.loader-status {
+  margin: 0.8em 0 0;
+  color: #a7b0aa;
+  font-family: var(--display);
+  font-size: 14px;
+}
+.loader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.6em;
+}
+.loader-actions[hidden] {
+  display: none;
+}
+.loader-actions button {
+  min-height: 52px;
+  padding: 0 24px;
+  border: 2px solid #55f09a;
+  border-radius: 999px;
+  background: #55f09a;
+  color: #03170b;
+  font: 700 17px/1 var(--display);
+  cursor: pointer;
+}
+.loader-actions #start-quiet {
+  border-color: rgb(255 255 255 / 0.4);
+  background: transparent;
+  color: #eef1ec;
+}
+
+/* ---------- focus, skip link ---------- */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.charge:focus-visible,
+.again:focus-visible,
+.loader-actions button:focus-visible {
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+.loader :focus-visible {
+  outline-color: #eef1ec;
+}
+.skip {
+  position: fixed;
+  left: 12px;
+  top: -120px;
+  z-index: 30;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--field);
+  font: 700 15px/1 var(--display);
+  text-decoration: none;
+}
+.skip:focus {
+  top: calc(12px + var(--safe-t));
+}
+
+/* ---------- phones and tall screens ---------- */
+.portrait {
+  --bar-h: 86px;
+  --strip-h: 84px;
+}
+.portrait main::before {
+  content: '';
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 54vh;
+  background: linear-gradient(to top, var(--field) 0, var(--field) 52%, color-mix(in srgb, var(--field) 0%, transparent) 100%);
+  pointer-events: none;
+}
+.portrait body {
+  font-size: 16.5px;
+  line-height: 1.5;
+}
+.portrait .brand {
+  font-size: 15px;
+}
+.portrait .r-year {
+  font-size: 11.5px;
+  font-stretch: 75%;
+}
+.portrait .r-name {
+  display: none;
+}
+.portrait .sound {
+  font-size: 13px;
+}
+.portrait .beat,
+.portrait .chapter .beat {
+  top: auto;
+  left: calc(var(--gutter) + var(--safe-l));
+  right: calc(var(--gutter) + var(--safe-r));
+  bottom: calc(var(--strip-h) + var(--safe-b) + 8px);
+  width: auto;
+  max-height: 50vh;
+  justify-content: flex-end;
+}
+.portrait .chapter .beat-hero {
+  top: calc(var(--bar-h) + var(--safe-t) + 1vh);
+  bottom: auto;
+  justify-content: flex-start;
+}
+/* phones: the eight years get a row of their own under the name */
+.portrait .bar {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0 12px;
+  padding-top: calc(var(--safe-t) + 4px);
+}
+.portrait .brand {
+  order: 1;
+  line-height: 40px;
+}
+.portrait .sound {
+  order: 2;
+  min-height: 40px;
+  margin-left: auto;
+}
+.portrait .ruler {
+  order: 3;
+  flex: 0 0 100%;
+  max-width: none;
+  margin: 0;
+}
+.portrait .ruler button {
+  min-height: 34px;
+}
+.portrait .year {
+  font-size: clamp(54px, 17vw, 84px);
+}
+.portrait .hook,
+.portrait .lede {
+  font-size: 20px;
+}
+.portrait .stat-num {
+  font-size: 46px;
+}
+.portrait .chapter-end .beat {
+  top: calc(var(--bar-h) + var(--safe-t));
+  bottom: 0;
+  max-height: none;
+  justify-content: flex-start;
+}
+.portrait .counters dl {
+  gap: 18px 20px;
+}
+.portrait .counters dd {
+  font-size: 34px;
+}
+.portrait .readouts {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 0 18px;
+  padding-top: 8px;
+}
+.portrait .ro-year,
+.portrait .ro-life {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+.portrait .ro-num {
+  font-size: 20px;
+}
+.portrait .ro-hr {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.portrait .ro-hr .ro-num {
+  font-size: 30px;
+}
+.portrait .ro-hr .ro-label {
+  font-size: 10.5px;
+}
+.portrait .tag {
+  font-size: 12.5px;
+}
+
+@media (max-width: 420px) {
+  .portrait .ro-life .ro-label {
+    font-size: 0;
+  }
+  .portrait .ro-life .ro-label::after {
+    content: 'Life expectancy';
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .meter span,
+  .ruler button,
+  .r-name {
+    transition: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}

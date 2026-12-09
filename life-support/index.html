@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Support</title>
+<meta name="claude:search" content="A scroll-through 3D story of eight medical machines that changed what it means to get sick: the stethoscope, hypodermic syringe, X-ray, iron lung, artificial kidney, defibrillator, pacemaker and MRI scanner, from 1816 to 1977. A live heart monitor runs along the bottom, and you can charge and fire the defibrillator yourself.">
+<meta name="description" content="Eight machines that changed what it means to get sick, from the stethoscope in 1816 to the MRI scanner in 1977, in 3D.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="app.js"></script>
+<noscript><link rel="stylesheet" href="css/static.css"></noscript>
+</head>
+<body>
+<a class="skip" href="#end" data-lock>Skip to the end</a>
+
+<div class="field" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="tags" aria-hidden="true"></div>
+<canvas id="monitor" aria-hidden="true"></canvas>
+<div class="flash" aria-hidden="true"></div>
+<div class="shade shade-top" aria-hidden="true"></div>
+<div class="shade shade-bottom" aria-hidden="true"></div>
+<div class="safe-probe" aria-hidden="true"></div>
+
+<header class="bar" data-lock>
+  <a class="brand" id="home" href="#top">Life Support</a>
+  <nav class="ruler" aria-label="Machines">
+    <ol></ol>
+    <span class="ruler-track" aria-hidden="true"><span class="ruler-fill"></span></span>
+  </nav>
+  <button class="sound" id="sound" type="button" aria-pressed="false">Sound <span class="sound-state">Off</span></button>
+</header>
+
+<div class="readouts" aria-hidden="true">
+  <p class="ro ro-year"><span class="ro-label">Year</span><span class="ro-num" id="year">1816</span></p>
+  <p class="ro ro-life"><span class="ro-label">World life expectancy</span><span class="ro-num"><span id="life">29</span><span class="ro-unit">yrs</span></span></p>
+  <p class="ro ro-hr"><span class="ro-label" id="rhythm">Sinus rhythm</span><span class="ro-num"><span id="hr">72</span><span class="ro-unit">bpm</span></span></p>
+</div>
+
+<div id="track" aria-hidden="true"></div>
+
+<main>
+  <section class="chapter chapter-0" data-c="0" id="top">
+    <h1 class="title">Life Support</h1>
+    <div class="beat beat-hero" data-at="-1,0.55">
+      <p class="lede">Eight machines that changed what it means to get sick, from a listening tube in 1816 to a superconducting magnet in 1977.</p>
+      <p class="hint">Scroll to begin</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="1" aria-labelledby="h-stethoscope">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1816</p>
+      <h2 id="h-stethoscope">Stethoscope</h2>
+      <p class="hook">A doctor in Paris rolled a sheet of paper into a tube, so he wouldn't have to press his ear to a young woman's chest.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>René Laennec heard her heart more clearly through the paper than he ever had with his ear. He turned the idea into a wooden tube and called it the <i>stethoscope</i>, Greek for “chest viewer”.</p>
+      <p>For three years he matched the sounds he heard in patients with what he later found at their autopsies. Listening became a way of seeing inside a living body.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p>The modern one has two sides. The flat diaphragm picks up high sounds, like breathing. The cup-shaped bell catches low ones, like some heart murmurs.</p>
+      <p class="kicker">Two centuries on, it's still the first instrument most doctors reach for.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="2" aria-labelledby="h-syringe">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1853</p>
+      <h2 id="h-syringe">Hypodermic syringe</h2>
+      <p class="hook">Two doctors in two countries, working separately, put a hollow needle on the end of a plunger in the same year.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>In Edinburgh, Alexander Wood used his to inject morphine right next to a patient's painful nerve. In France, Charles Pravaz built a silver one to inject a clotting agent into weakened arteries.</p>
+      <p>For the first time a drug could go straight under the skin, in an exact dose.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p class="stat"><span class="stat-num">16 billion</span> injections are given around the world every year.</p>
+      <p>Vaccines, insulin, anaesthetics, blood tests: a huge share of modern medicine goes in or out through a hollow needle.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="3" aria-labelledby="h-xray">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1895</p>
+      <h2 id="h-xray">X-ray</h2>
+      <p class="hook">Wilhelm Röntgen noticed a screen glowing in his darkened lab, lit by rays that went straight through black cardboard.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>Six weeks later he photographed his wife Anna Bertha's hand: bones, and her wedding ring. She is said to have exclaimed, “I have seen my death.”</p>
+      <p>Within months, doctors everywhere were using the rays to find broken bones and bullets. Röntgen refused to patent his discovery, so anyone could build one.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p>Today's tubes add a hot filament for a steady stream of electrons, and a tungsten disc that spins thousands of times a minute so the beam doesn't melt it.</p>
+      <p class="stat"><span class="stat-num">4.2 billion</span> medical imaging exams a year use radiation, most of them X-rays.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="4" aria-labelledby="h-ironlung">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1928</p>
+      <h2 id="h-ironlung">Iron lung</h2>
+      <p class="hook">Polio could paralyse the muscles you breathe with. In Boston, Philip Drinker and Louis Shaw built a machine to do the breathing instead.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>You lay inside with only your head out, sealed at the neck by a rubber collar. A pump drew air out of the tank, the drop in pressure pulled your chest open, and air rushed into your lungs. Then the pump let go, and you breathed out.</p>
+      <p>During the polio epidemics of the 1940s and 50s, hospitals filled whole wards with them.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p>Paul Alexander caught polio in 1952, aged six, and lived in an iron lung for more than 70 years. He became a lawyer and wrote a memoir.</p>
+      <p class="kicker">Today's ventilators push air in instead, an approach that took over after Copenhagen's 1952 polio epidemic.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="5" aria-labelledby="h-dialysis">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1945</p>
+      <h2 id="h-dialysis">Artificial kidney</h2>
+      <p class="hook">In the occupied Netherlands, Willem Kolff built a kidney out of sausage skins, orange juice cans and a car's water pump.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>Blood ran through the sausage skin while it turned in a bath of salt water, and the waste seeped out through its tiny pores.</p>
+      <p>His first patients died. In September 1945 a 67-year-old woman in a coma from kidney failure woke up after her treatment, and went home.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p>A modern dialyser packs the same idea into one tube: around ten thousand hollow fibres, each about a quarter of a millimetre across. Blood flows inside them, cleaning fluid flows past outside.</p>
+      <p class="stat"><span class="stat-num">About 4 million</span> people around the world are kept alive by dialysis.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="6" aria-labelledby="h-defib">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1947</p>
+      <h2 id="h-defib">Defibrillator</h2>
+      <p class="hook">In an operating room in Cleveland, a 14-year-old boy's heart stopped pumping and began to quiver.</p>
+    </div>
+    <div class="beat beat-shock" data-at="0.34,0.7">
+      <p>Surgeon Claude Beck squeezed the heart by hand for 45 minutes while his defibrillator was set up. Then he put its electrodes on the heart and sent a current through it.</p>
+      <div class="charge-wrap">
+        <button class="charge" id="charge" type="button" aria-describedby="defib-status">
+          <span class="charge-fill" aria-hidden="true"></span>
+          <span class="charge-label">Hold to charge</span>
+        </button>
+        <p class="charge-status" id="defib-status" role="status">The heart is in ventricular fibrillation: quivering, not pumping.</p>
+      </div>
+    </div>
+    <div class="beat" data-at="0.7,1.05">
+      <p>The boy lived. A shock doesn't restart a heart: it stops the chaos all at once, so the heart's own pacemaker can take over again.</p>
+      <p class="kicker">That's why a flat line on a TV drama can't be shocked back. Real defibrillators, now in airports and shopping centres, check first.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="7" aria-labelledby="h-pacemaker">
+    <div class="beat beat-a" data-at="-0.1,0.34">
+      <p class="year">1958</p>
+      <h2 id="h-pacemaker">Pacemaker</h2>
+      <p class="hook">Arne Larsson's heartbeat kept stalling, and he blacked out up to 30 times a day.</p>
+    </div>
+    <div class="beat" data-at="0.34,0.67">
+      <p>His wife, Else-Marie, persuaded engineer Rune Elmqvist and surgeon Åke Senning in Stockholm to build one and put it inside him. The first gave out within hours.</p>
+      <p>Larsson went on to wear more than 20 of them and lived to 86, outliving both the surgeon and the engineer.</p>
+    </div>
+    <div class="beat" data-at="0.67,1.05">
+      <p>A modern pacemaker listens to every beat and fires only when one is missing. One battery runs it for around a decade.</p>
+      <p class="stat"><span class="stat-num">About 1 million</span> are implanted around the world every year.</p>
+    </div>
+  </section>
+
+  <section class="chapter" data-c="8" aria-labelledby="h-mri">
+    <div class="beat beat-a" data-at="-0.1,0.3">
+      <p class="year">1977</p>
+      <h2 id="h-mri">MRI scanner</h2>
+      <p class="hook">The first scan of a human body took nearly five hours, to make a single picture of one man's chest.</p>
+    </div>
+    <div class="beat" data-at="0.3,0.62">
+      <p>Inside the white shell is a coil of wire chilled by liquid helium to −269 °C, so cold that current flows through it with no resistance at all. Its magnetic field is tens of thousands of times stronger than Earth's.</p>
+    </div>
+    <div class="beat" data-at="0.62,1.0">
+      <p>It uses no X-rays. Radio pulses tip the hydrogen atoms in your body, and an antenna listens as they settle back. The knocking is the gradient coils switching, which tells the machine where each signal came from.</p>
+    </div>
+  </section>
+
+  <section class="chapter chapter-end" data-c="9" id="end" aria-labelledby="h-end">
+    <div class="beat beat-end" data-lenis-prevent>
+      <div class="end-inner">
+      <h2 id="h-end">Still running</h2>
+      <p class="end-lede">Before 1816 a doctor's best instrument was an ear against your chest, and the world's life expectancy was about 29 years. Today it is about <span id="life-now">73</span>. Machines like these are part of the reason.</p>
+      <div class="counters">
+        <p class="counters-head">Since you opened this page</p>
+        <dl>
+          <div><dt>Injections given</dt><dd data-rate="injections">0</dd></div>
+          <div><dt>X-rays and scans</dt><dd data-rate="xrays">0</dd></div>
+          <div><dt>Pacemakers implanted</dt><dd data-rate="pacemakers">0</dd></div>
+          <div><dt>Times your heart has beaten, roughly</dt><dd data-rate="heartbeats">0</dd></div>
+        </dl>
+        <p class="counters-note">Worked out from yearly world totals, so these are estimates.</p>
+      </div>
+      <button class="again" id="again" type="button">Back to the start</button>
+      <details class="sources">
+        <summary>Sources and credits</summary>
+        <ul>
+          <li>Life expectancy: Our World in Data, from Riley (2005) and UN World Population Prospects 2024. Years between their data points are estimated.</li>
+          <li>Injections: World Health Organization, about 16 billion a year.</li>
+          <li>Imaging exams: UNSCEAR 2020/2021 report, about 4.2 billion a year.</li>
+          <li>Pacemakers: worldwide estimates of about a million new implants a year.</li>
+          <li>Dialysis: industry estimates of around 4 million patients worldwide.</li>
+          <li>X-ray print: Wilhelm Röntgen, <i>Hand mit Ringen</i>, 22 December 1895, public domain, via Wikimedia Commons.</li>
+          <li>Typefaces: Saira by Omnibus-Type and Newsreader by Production Type, both under the SIL Open Font License.</li>
+          <li>3D: every machine is modelled in code with three.js. Every sound is synthesised in your browser.</li>
+        </ul>
+      </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="loader" id="loader" role="dialog" aria-modal="true" aria-labelledby="loader-title">
+  <div class="loader-inner">
+    <p class="loader-title" id="loader-title">Life Support</p>
+    <p class="loader-sub">Eight machines that changed medicine, in 3D. Best with sound and headphones.</p>
+    <div class="meter" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+    <p class="loader-status" id="loader-status" aria-live="polite">Loading</p>
+    <div class="loader-actions" hidden>
+      <button id="start-sound" type="button">Start with sound</button>
+      <button id="start-quiet" type="button">Start in silence</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

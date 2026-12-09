@@ -1,0 +1,108 @@
+/* The reading version: used when 3D graphics aren't available, or JavaScript is off. Everything
+   is a plain article in one column, in the colours of each machine. */
+html,
+body {
+  overflow: auto !important;
+  height: auto !important;
+}
+#stage,
+#monitor,
+.tags,
+.flash,
+.backdrop,
+.readouts,
+#track,
+.ruler,
+.sound,
+.loader,
+.charge-wrap,
+.skip,
+.safe-probe,
+.counters,
+.again {
+  display: none !important;
+}
+.field {
+  display: none;
+}
+.bar {
+  position: static;
+  height: auto;
+  padding: 20px var(--gutter);
+}
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 12vh;
+}
+main::before {
+  display: none !important;
+}
+.chapter {
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 9vh var(--gutter);
+  border-radius: 0;
+}
+.chapter[data-c='0'] { background: #000; color: #eef1ec; }
+.chapter[data-c='1'] { background: #2a170f; color: #f6e8d8; }
+.chapter[data-c='2'] { background: #0b3a33; color: #e7f6f1; }
+.chapter[data-c='3'] { background: #0c1a27; color: #eaf2f9; }
+.chapter[data-c='4'] { background: #a9c5b0; color: #0e2118; }
+.chapter[data-c='5'] { background: #2b0509; color: #fdeced; }
+.chapter[data-c='6'] { background: #000; color: #f4f1ea; }
+.chapter[data-c='7'] { background: #2e3033; color: #eff1f3; }
+.chapter[data-c='8'] { background: #061a4d; color: #ebf1ff; }
+.chapter[data-c='9'] { background: #f1f3ef; color: #10171b; }
+.chapter * {
+  color: inherit;
+}
+.beat,
+.portrait .beat,
+.portrait .chapter .beat,
+.chapter-end .beat {
+  position: static !important;
+  display: block;
+  width: auto !important;
+  max-height: none !important;
+  margin: 0 0 1.4em;
+  padding: 0 !important;
+  overflow: visible;
+  visibility: visible !important;
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto;
+}
+.title {
+  position: static !important;
+  width: auto;
+  height: auto;
+  margin: 0 0 0.3em;
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  font-family: var(--display);
+  font-size: clamp(52px, 13vw, 120px);
+  font-weight: 900;
+  line-height: 0.84;
+  text-transform: uppercase;
+}
+.hint {
+  display: none;
+}
+.beat-end h2 {
+  position: static !important;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  margin: 0 0 0.4em;
+  font-family: var(--display);
+  font-size: clamp(40px, 10vw, 80px);
+  font-weight: 900;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+.sources {
+  margin-top: 2em !important;
+}
