@@ -6,6 +6,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 
 - The owner asked on 9 December 2026: save anything important worth remembering (ideas, preferences, decisions) in this file or in a file it links to, and commit it straight to `main` so every new session sees it automatically. The repo is public, so never save passwords, keys or private details here.
 - `WEBSITE-IDEAS.md`: effects, libraries and design styles the owner saved for later, plus topic ideas Claude suggested. Read it before building a new website.
+- `OPEN-ULTRON.md`: the owner's plan to have Claude install the Open Ultron voice assistant on their Windows 11 Pro PC, its status, and what Claude learned about it. Read it when the owner mentions Ultron or their PC.
 
 ## What the owner likes
 
@@ -30,4 +31,4 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 - Speech-to-text: the Hugging Face router answered 402 (no credits left), so it can't transcribe audio until the owner adds credits there. Reels in the kinetic-type style show their voiceover as on-screen words, so the frames carried the script.
 - Other people's GitHub repos: `gh`, `agent-reach github` and api.github.com are refused for repos outside this one, but `add_repo` (read) said public repos clone anonymously, so clone with depth 1 and read the files. img.shields.io gives star counts (`img.shields.io/github/stars/<owner>/<repo>.json`).
 - vidIQ (connected) can watch a long YouTube video (25 credits), an Instagram, TikTok or Shorts clip (10 credits), or fetch a YouTube transcript (5 credits). It costs credits, so quote the price and wait for a yes first.
-- 15 December 2026: the owner sent a reel by @adilet.fndr about **Open Ultron**, a free Jarvis-style voice assistant for Windows (github.com/codeWithNitish01/OpenUltron, a fork of Stanford's OpenJarvis). Claude watched it, checked the code and reported back; the owner hadn't yet said what they want to do with it.
+- 15 December 2026: the owner sent a reel by @adilet.fndr about **Open Ultron**, a free Jarvis-style voice assistant for Windows (github.com/codeWithNitish01/OpenUltron, a fork of Stanford's OpenJarvis). Claude watched it, checked the code and reported back. The owner wants it on their PC; see `OPEN-ULTRON.md`.
