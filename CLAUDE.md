@@ -20,3 +20,10 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 - `one-light-day/` and `life-support/` are built with three.js and esbuild. Inside the site's folder run `npm install`, then `npm run build`. Commit the built `app.js`, because Pages serves each folder as it is.
 - GitHub Pages updates about a minute after `main` changes.
 - The cloud environment has API keys saved as network secrets for api.sketchfab.com (3D models), freesound.org (sounds) and router.huggingface.co (AI models).
+
+## Reading links the owner sends (added 15 December 2026)
+
+- The owner asked for **Agent Reach** (github.com/Panniantong/Agent-Reach, MIT). The environment's setup script installs it with uv at the start of each fresh session and links its skill. Use `agent-reach read <link>`; `agent-reach channels` lists the rest. Never install the PyPI package called `agent-reach`: it is a different project.
+- Tested from this cloud machine: YouTube title, channel, description and stats work; YouTube subtitles got rate-limited (429) and YouTube refuses video downloads here (403). Public X posts and web pages read fine. Instagram shows only its login page, and X timelines, replies and search need a login, which can't be done from the cloud.
+- Agent Reach reads text, not pictures. To look at a video frame by frame, get the video file (the owner can upload one, or a site that allows downloads), then pull frames with ffmpeg and open them with Read.
+- vidIQ (connected) can watch a long YouTube video (25 credits), an Instagram, TikTok or Shorts clip (10 credits), or fetch a YouTube transcript (5 credits). It costs credits, so quote the price and wait for a yes first.
