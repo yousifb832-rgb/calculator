@@ -7,6 +7,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 - The owner asked on 9 December 2026: save anything important worth remembering (ideas, preferences, decisions) in this file or in a file it links to, and commit it straight to `main` so every new session sees it automatically. The repo is public, so never save passwords, keys or private details here.
 - `WEBSITE-IDEAS.md`: effects, libraries and design styles the owner saved for later, plus topic ideas Claude suggested. Read it before building a new website.
 - `OPEN-ULTRON.md`: the owner's plan to have Claude install the Open Ultron voice assistant on their Windows 11 Pro PC, its status, and what Claude learned about it. Read it when the owner mentions Ultron or their PC.
+- Cloud sessions can't use the owner's Windows PC: on 16 December 2026 `list_computer_folders` said using a Windows computer from a cloud session isn't available for this account, and that nothing on the PC changes that. Don't ask the owner to set up Remote Control again. Work on the PC needs a Claude Code session that runs there, and a public file in this repo is an easy way to hand it a plan.
 
 ## What the owner likes
 
