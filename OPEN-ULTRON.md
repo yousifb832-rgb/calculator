@@ -21,7 +21,22 @@ Notes for Claude, started 15 December 2026. Keep this up to date as the install 
 ## Status
 
 - No computer was connected yet: the owner was on their phone. `list_computer_folders` was empty on 15 and 16 December.
-- Next: at the PC, the owner opens the Claude desktop app, then Settings → Claude Code → Remote Control, and chooses a folder such as `C:\Users\<name>\Ultron` (not the home folder itself). Then Claude calls `list_computer_folders` and `request_computer_folder`. If the folder can't be used from a cloud session, the fallback is a Claude Code session that runs on the PC itself.
+- 16 December 2026, owner at the PC: their PC showed up in `list_computer_folders`, with three older folders in its Remote Control list, all `not_available` to cloud sessions, and no Ultron folder yet. Claude asked them to update the Claude app, add `F:\Ultron` in Remote Control, and allow cloud sessions to run commands if there's such a setting. The cause isn't certain, so this may not fix it.
+- Plan B if Remote Control still can't be used from the cloud: a Claude Code session that runs on the PC itself, in the folder `F:\Ultron`, told to read this file (https://raw.githubusercontent.com/yousifb832-rgb/calculator/main/OPEN-ULTRON.md) and do the install as it says.
+- Next: in the Claude desktop app, Settings → Claude Code → Remote Control, the owner adds `F:\Ultron`. Then Claude calls `list_computer_folders` and, if it's listed under `folders` and online, `request_computer_folder`.
+
+## Everything on F: (owner's request, 16 December 2026)
+
+The owner's C: drive is small, so every download goes on F:. Suggested layout:
+
+- `F:\Ultron\OpenUltron`: the repo, with its `.venv`.
+- `F:\Ultron\home`: set `OPENJARVIS_HOME` here. Config, `cloud-keys.env`, the Voice ID model and logs all follow it (`get_config_dir()` in `src/ultron/core/paths.py`). It must be outside the repo, or the app rejects it.
+- `F:\Ultron\tools`: Node.js 22+ (portable zip, or the MSI with `INSTALLDIR`), uv, and Git if it's missing.
+- `F:\Ultron\cache` and `F:\Ultron\python`: `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, npm's cache (`npm config set cache`), and `HF_HOME` for the Whisper models.
+- `F:\Ultron\npm-global`: `npm config set prefix` here, so OmniRoute (about 350 MB unpacked) lands on F:. The desktop app starts OmniRoute from a fixed path, `%APPDATA%\npm\omniroute.cmd` (`ensure_services` in `ultron_desktop.py`), so put a one-line `.cmd` there that calls the F: copy, or patch it to use `shutil.which`.
+- Ollama: install with `OllamaSetup.exe /DIR="F:\Ultron\ollama"` and set `OLLAMA_MODELS=F:\Ultron\ollama-models` before pulling `qwen3.5:9b`. Restart Ollama after setting it.
+- Set these as user environment variables (`setx`), so the app sees them after it restarts.
+- Browser control uses the installed Edge (Playwright with `channel="msedge"`), so there's no Chromium to download.
 
 ## Only the owner can do these
 
