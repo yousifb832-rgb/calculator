@@ -11,7 +11,8 @@ Notes for Claude, started 15 December 2026. Keep this up to date as the install 
 
 - 15 December 2026: install it on the owner's PC: **Windows 11 Pro**. Claude does the whole install through Remote Control. The owner said they trust Claude with it.
 - 15 December 2026: at first they said to skip the local model (Ollama), because their internet is steady and they don't need the offline fallback.
-- 16 December 2026: they'll talk to it in **English**, so no language changes. They **do** want "what's on my screen", so install Ollama and `qwen3.5:2b` after all. That same model is also the fallback when the free cloud is busy, so an OpenRouter key is optional.
+- 16 December 2026: they'll talk to it in **English**, so no language changes. They **do** want "what's on my screen", so install Ollama after all. The local model is also the fallback when the free cloud is busy, so an OpenRouter key is optional.
+- 16 December 2026: their graphics card is an **NVIDIA RTX 5070** (12 GB). So use `qwen3.5:9b` (6.6–7.6 GB, reads images) instead of the default `qwen3.5:2b` (2.7–3.1 GB): set `ULTRON_VISION_MODEL=qwen3.5:9b` and `OMNIROUTE_LOCAL_FALLBACK=qwen3.5:9b`, so one model serves both. Claude asked whether they play games on the PC (see `ULTRON_VISION_KEEP` below); no answer yet.
 
 ## Status
 
@@ -30,7 +31,7 @@ Notes for Claude, started 15 December 2026. Keep this up to date as the install 
 Follow the repo's `docs/getting-started/voice-assistant.md`, with Ollama (for screen reading):
 
 - Tools: uv (it can install Python 3.12 itself), Node.js 22+, Git, Ollama. Skip Rust.
-- `ollama pull qwen3.5:2b` (about 2 GB). Check the PC's RAM and GPU first: without a 4 GB GPU it runs on the CPU, slower.
+- `ollama pull qwen3.5:9b` (about 7 GB). Check the NVIDIA driver with `nvidia-smi` first; the RTX 5070 needs a recent driver and Ollama build.
 - `uv sync --locked --extra desktop --extra voice --extra ultron-desktop --extra browser`, then `npm ci` in `frontend`.
 - OmniRoute: `npm install -g omniroute`, listening on 127.0.0.1 only (`OMNIROUTE_SERVER_HOST=127.0.0.1`), with a fixed `STORAGE_ENCRYPTION_KEY` in `~/.omniroute/.env` so saved keys survive restarts. Add the NVIDIA key, make a combo named `ultron-free`, keep client API-key auth off.
 - `uv run ultron init --engine ollama --no-download --no-analytics --force`, then keys go in `%USERPROFILE%\.openjarvis\cloud-keys.env` (with `OMNIROUTE_LOCAL_FALLBACK=qwen3.5:2b`), and set `default_model = "ultron-free"` under `[intelligence]` in `~/.openjarvis/config.toml`.
@@ -38,7 +39,8 @@ Follow the repo's `docs/getting-started/voice-assistant.md`, with Ollama (for sc
 
 ## Facts from the code
 
-- Without Ollama, "what's on my screen" won't work: `read_screen` in `src/ultron/server/assistant_tools.py` calls the local vision model (`qwen3.5:2b`) at localhost:11434.
+- Without Ollama, "what's on my screen" won't work: `read_screen` in `src/ultron/server/assistant_tools.py` calls the local vision model (`ULTRON_VISION_MODEL`, default `qwen3.5:2b`) at localhost:11434, with a screenshot shrunk to 896 px.
+- The app preloads that model when the server starts and keeps it on the GPU for good (`ULTRON_VISION_KEEP=-1` by default). With `qwen3.5:9b` that holds about 7 of the 5070's 12 GB, which can slow games. `ULTRON_VISION_KEEP=10m` (or `30m`) frees the card after that much idle time; the first screen read after that waits for the model to load again.
 - It is English only as it comes. Speech-to-text uses Whisper `base.en` with `language="en"` fixed in two places in `src/ultron/ultron_desktop.py`; the wake word uses `tiny.en`. The voice is Edge's `en-US-ChristopherNeural` at pitch -12Hz and rate -6%, plus a metallic effect (`src/ultron/ultron_voice.py`).
 - For Arabic (not planned: the owner chose English): a multilingual Whisper model (`ULTRON_DESKTOP_STT=small`) with the language set to Arabic or auto, and an Arabic voice when a reply is in Arabic script (`ultron_voice.py` already does this for Hindi). Edge has Iraqi voices: `ar-IQ-BasselNeural` (male) and `ar-IQ-RanaNeural` (female). Whisper understands dialect less well than English.
 - Edge TTS can't speak from the cloud machine (the proxy doesn't allow WebSockets), so make voice samples on the PC.
