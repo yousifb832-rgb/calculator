@@ -33,3 +33,9 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 - Other people's GitHub repos: `gh`, `agent-reach github` and api.github.com are refused for repos outside this one, but `add_repo` (read) said public repos clone anonymously, so clone with depth 1 and read the files. img.shields.io gives star counts (`img.shields.io/github/stars/<owner>/<repo>.json`).
 - vidIQ (connected) can watch a long YouTube video (25 credits), an Instagram, TikTok or Shorts clip (10 credits), or fetch a YouTube transcript (5 credits). It costs credits, so quote the price and wait for a yes first.
 - 15 December 2026: the owner sent a reel by @adilet.fndr about **Open Ultron**, a free Jarvis-style voice assistant for Windows (github.com/codeWithNitish01/OpenUltron, a fork of Stanford's OpenJarvis). Claude watched it, checked the code and reported back. The owner wants it on their PC; see `OPEN-ULTRON.md`.
+
+## graphify skill (added 17 December 2026)
+
+- The owner asked for **graphify** (github.com/graphify-labs/graphify, Apache-2.0, 162k stars): `/graphify <folder>` maps code, docs, PDFs and images into a knowledge graph you can query instead of grepping. The environment's setup script installs it at the start of each fresh session (`uv tool install graphifyy`, then `graphify install`). The PyPI name really is `graphifyy` with two y's.
+- Code is parsed locally with tree-sitter and costs no AI credits: `graphify update <folder>` builds `graphify-out/` (graph.html, GRAPH_REPORT.md, graph.json). Docs, PDFs and images need a model pass. Tested on this repo's two site folders: 280 nodes, 764 edges.
+- Don't commit `graphify-out/` folders to this repo unless the owner asks: Pages would publish them.
