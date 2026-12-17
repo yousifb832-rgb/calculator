@@ -1,0 +1,4 @@
+# Keep graphify on the source: app.js is the built bundle of src/ plus three.js
+app.js
+package-lock.json
+fonts/
