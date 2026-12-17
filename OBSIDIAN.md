@@ -11,6 +11,7 @@ Notes for Claude, started 17 December 2026. Keep this up to date as the setup go
 ## Status
 
 - 17 December 2026: the owner created the private repo. A cloud session added `.gitignore`, `.gitattributes` and a `CLAUDE.md` with the rules for working in the vault, and pushed them to its `main`.
+- 17 December 2026: the owner wants to give Claude their ideas to keep in the vault, for both of them to come back to. A cloud session added the `Ideas/` folder with an index note, and the rules to the vault's `CLAUDE.md`.
 - Next: a Claude Code session on the PC uploads the vault and the owner turns on the Obsidian Git plugin (below). Until then the repo holds no notes.
 
 ## How a cloud session uses the vault
@@ -35,7 +36,7 @@ You are running on the owner's Windows 11 PC. Your job: connect their existing O
    git fetch origin
    git reset origin/main
    ```
-   `git reset` without `--hard` only points the folder at GitHub's history; the notes stay as they are. `git status` now shows the files GitHub has and the vault doesn't (`README.md`, `CLAUDE.md`, `.gitignore`, `.gitattributes`) as deleted: bring each back with `git checkout -- <file>`. If the vault already has its own file with one of those names, keep the vault's copy and tell the owner.
+   `git reset` without `--hard` only points the folder at GitHub's history; the notes stay as they are. `git status` now shows the files GitHub has and the vault doesn't (`README.md`, `CLAUDE.md`, `.gitignore`, `.gitattributes`, the `Ideas/` folder and anything cloud sessions saved since) as deleted: bring each back with `git checkout -- <file>`. If the vault already has its own file with one of those names, keep the vault's copy and tell the owner.
 4. **Check what would be uploaded**, before anything leaves the PC:
    - Files over 100 MB: GitHub refuses them. Tell the owner, and add them to `.gitignore` or move them out.
    - Plugin settings that hold keys: search `.obsidian\plugins\*\data.json` for names like `apiKey`, `token`, `secret` or `password`. Add any such file to `.gitignore` and tell the owner which plugin it was.
