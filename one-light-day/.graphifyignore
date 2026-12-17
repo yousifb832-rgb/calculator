@@ -1,0 +1,9 @@
+# Keep graphify on the source: app.js is the built bundle of src/ plus three.js
+app.js
+package-lock.json
+fonts/
+# Planet textures and sounds: each would need its own AI pass and adds nothing to the code map
+tex/
+audio/
+# 1.3 MB Voyager 3D model
+models/
