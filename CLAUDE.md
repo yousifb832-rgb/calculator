@@ -5,7 +5,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 ## Memory
 
 - The owner asked on 9 December 2026: save anything important worth remembering (ideas, preferences, decisions) in this file or in a file it links to, and commit it straight to `main` so every new session sees it automatically. The repo is public, so never save passwords, keys or private details here.
-- `WEBSITE-IDEAS.md`: effects, libraries and design styles the owner saved for later, plus topic ideas Claude suggested. Read it before building a new website.
+- Website ideas (effects, libraries and design styles the owner saved on 9 December 2026, plus five topic ideas Claude suggested) moved on 17 December 2026 from `WEBSITE-IDEAS.md` to the Obsidian vault's `Ideas/`, at the owner's request. Read them there before building a new website.
 - `OPEN-ULTRON.md`: the owner's plan to have Claude install the Open Ultron voice assistant on their Windows 11 Pro PC, its status, and what Claude learned about it. Read it when the owner mentions Ultron or their PC.
 - `OBSIDIAN.md`: the owner's Obsidian vault, synced through the private repo `yousifb832-rgb/obsidian-vault` so cloud sessions can use it too (set up 17 December 2026). Read it when the owner mentions Obsidian or their notes, and attach that repo with `add_repo` when a task needs the vault. Never copy its notes into this public repo.
 - **The owner's ideas go in the vault** (their request, 17 December 2026): whenever the owner gives you an idea, attach the vault and save it in its `Ideas/` folder in the same turn, following the vault's `CLAUDE.md`. Before building something new or starting a plan for them, attach the vault and check `Ideas/` for related ideas.
