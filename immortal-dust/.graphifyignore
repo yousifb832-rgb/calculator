@@ -1,0 +1,7 @@
+# Keep graphify on the source: index.html is the built bundle of src/, fonts and point clouds
+/index.html
+package-lock.json
+src/assets/
+CREDITS.md
+graphify-out/
+node_modules/

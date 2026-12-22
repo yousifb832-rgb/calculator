@@ -15,6 +15,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 ## What the owner likes
 
 - Cinematic websites: scroll-driven, interactive 3D, giant bold type with 3D objects over it, real facts and data, and sound. Built so far: `one-light-day/` (a light signal leaving Earth) and `life-support/` (eight medical machines).
+- `immortal-dust/` (غبار خالد, December 2026) is the first game: an Arabic cultivation RPG in manhua style. The owner asked for it as a test of Claude's own taste.
 - For Life Support the owner gave full permission on design choices and liked the result. They like Claude to pick the idea and the look.
 - So far each finished site went live by updating `main`, and the owner wanted the github.io link. Each was also published as a claude.ai artifact.
 - The owner writes in English or Arabic; reply in the language of their message.
@@ -23,6 +24,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 ## Building
 
 - `one-light-day/` and `life-support/` are built with three.js and esbuild. Inside the site's folder run `npm install`, then `npm run build`. Commit the built `app.js`, because Pages serves each folder as it is.
+- `immortal-dust/` has no libraries at run time: plain JavaScript, WebGL2 and Web Audio. Inside it, `npm install` and `npm run build` put `src/`, the fonts and the point clouds into one `index.html`, which is committed. Never edit that file by hand. `npm test` checks the rules engine; `npm run sim` has a bot play whole lives and prints minutes per realm (about 2.5 hours a life at 50% timing), so run it after changing any number in `src/data.js` or `src/engine.js`. In the browser console `dust.G.S` is the live save. Model credits are in its `CREDITS.md`.
 - GitHub Pages updates about a minute after `main` changes.
 - The cloud environment has API keys saved as network secrets for api.sketchfab.com (3D models), freesound.org (sounds) and router.huggingface.co (AI models).
 

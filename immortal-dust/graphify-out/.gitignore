@@ -1,0 +1,8 @@
+# Files graphify writes that belong to one machine or one run
+.graphify_build_state.json
+.graphify_python
+.graphify_root
+.graphify_*.json
+!.graphify_labels.json
+.vocab.txt
+cache/last_query_stamp

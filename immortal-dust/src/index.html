@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>غبار خالد</title>
+<meta name="claude:search" content="غبار خالد (Immortal Dust): an Arabic cultivation RPG in the style of manhua and xianxia web novels. You breathe in chi by holding and releasing on time, open meridians on a glowing body, hunt spirit beasts made of particles, collect artifacts, brew pills, and break through eight realms with a real chance of failure and a lightning tribulation. An idle game with WebGL particles that saves itself in the browser.">
+<meta name="description" content="لعبة صقل وزراعة بستايل المانهوا: ثمانية عوالم، اختراقات قد تفشل، ومحنة سماوية.">
+<meta name="theme-color" content="#06222b">
+<style>/*{{style}}*/</style>
+</head>
+<body>
+<div id="app" class="intro" inert>
+  <main id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <button id="touch" type="button" aria-label="تنفّس: اضغط مطوّلاً واترك عند الخط الذهبي. في القتال والمحنة: اضغط لصدّ الضربة."></button>
+    <div id="nodes" hidden></div>
+
+    <header class="hud">
+      <div class="realm"><span class="seal" id="seal" aria-hidden="true"></span><div><h1 id="rname"></h1><p id="rstage"></p><span class="pips" id="pips" aria-hidden="true"></span></div></div>
+      <div class="purse">
+        <span title="أحجار روحية"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l6 6-6 12L4 7z" fill="#8fe6d0"/><path d="M10 1l6 6H4z" fill="#d8fff2"/></svg><b id="stones"></b><i class="vh">أحجار روحية</i></span>
+        <span title="أعشاب"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 19c0-6 0-9-1-12C3 6 2 3 2 1c5 0 7 2 8 5 1-3 4-5 8-4 0 4-3 6-7 6-1 3 0 6 0 11z" fill="#a8dc6c"/></svg><b id="herbs"></b><i class="vh">أعشاب</i></span>
+        <div class="icos"><button id="mute" type="button" class="ico" aria-pressed="true" aria-label="الصوت"></button>
+        <button id="gear" type="button" class="ico" data-a="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg></button></div>
+      </div>
+    </header>
+
+    <div id="foe" class="duel" hidden><div class="who"><b id="fname"></b><span id="fhp"></span></div><div class="hp"><i id="fbar"></i></div></div>
+    <div id="me" class="duel me" hidden><div class="who"><b id="mname"></b><span id="mhp"></span></div><div class="hp"><i id="mbar"></i><u id="mshield"></u></div></div>
+
+    <p id="hint" aria-live="polite"></p>
+    <button id="meet" type="button" data-a="meet" hidden><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 4h18v3H5zM5 21h18v3H5z" fill="#d8432f"/><path d="M7 7h14v14H7z" fill="#f3ead2"/><path d="M10 11h8M10 14h8M10 17h5" stroke="#06222b" stroke-width="1.600"/></svg><span></span></button>
+    <aside id="elder" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 43c-5-14 1-34 18-34s23 20 18 34c-3 6-9 5-11 1-2 5-11 5-14 0-3 4-9 4-11-1z" fill="#cfeee2"/><path d="M19 24q5-5 10 0M35 24q5-5 10 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="25" cy="29" r="2.200" fill="#06222b"/><circle cx="39" cy="29" r="2.200" fill="#06222b"/><path d="M26 35q6 4 12 0-1 14-6 20-5-6-6-20z" fill="#fff"/><ellipse cx="32" cy="55" rx="17" ry="6" fill="none" stroke="#f0cf7e" stroke-width="4"/></svg><p id="say" aria-live="polite"></p></aside>
+
+    <footer class="flow" id="flow">
+      <div class="nums"><span id="chi"></span><span id="rate"></span></div>
+      <div class="chi" role="progressbar" aria-label="التشي" aria-valuemin="0" aria-valuemax="100" id="chibar"><i id="chifill"></i><u id="stabfill"></u></div>
+      <div class="buffs" id="buffs"></div>
+    </footer>
+    <div id="splash" aria-live="assertive"></div>
+  </main>
+
+  <section id="panel" aria-label="اللوحة">
+    <div class="sheet">
+      <nav id="tabs" aria-label="الأقسام"></nav>
+      <div id="body" tabindex="-1"></div>
+    </div>
+  </section>
+</div>
+
+<div id="title">
+  <div class="tcard">
+    <h2>غبار خالد<span class="seal big" aria-hidden="true">仙<br>尘</span></h2>
+    <p id="tline">بدأتَ غباراً. السماء تفضّل أن تبقى كذلك.</p>
+    <form id="tform">
+      <div id="tname"><label for="pname">بماذا تناديك السماء حين تغضب؟</label><input id="pname" maxlength="18" autocomplete="off" spellcheck="false"></div>
+      <button class="go" type="submit" id="tgo">ابدأ الصقل</button>
+    </form>
+    <p class="fine" id="tfine"></p>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="padding:2rem">اللعبة تحتاج جافاسكربت. حتى الخالدون لديهم متطلبات.</p></noscript>
+<script type="module">/*{{script}}*/</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "immortal-dust",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test test/engine.test.mjs",
+    "sim": "node test/sim.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
