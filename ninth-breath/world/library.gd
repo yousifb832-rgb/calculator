@@ -10,7 +10,7 @@ func _ready() -> void:
 			if ROWS[r][c] == '0': continue
 			var p := Vector3(-52.2 + c * 3.06, Y, 39.6 + r * 3.3); var tilt := .33 if r == 3 and c == 1 else 0.
 			sh[R.randi() % 4][1].append(Transform3D(Basis(Vector3.UP, PI if R.randf() < .5 else 0.) * Basis(Vector3.RIGHT, tilt), p + Vector3(0, .1 if tilt > 0 else 0., 0))); k.solid(p + Vector3(0, 1.5, 0), Vector3(3.02, 3.2, .62))
-	for q in sh: Kit.many(self, q[0], q[1])
+	for q: Array in sh: Kit.many(self, q[0], q[1])
 	for q: Array in [[-50.6, 38.2, .4], [-33., 58.4, 0.], [-44., 47.9, .1]]:
 		var t := Props.glb('table'); t.position = Vector3(q[0], Y, q[1]); t.rotation.y = q[2]; t.scale = Vector3(1.5, .95, 1.1); add_child(t); k.solid(Vector3(q[0], Y + .3, q[1]), Vector3(1.2, .8, .9))
 	for i in 5: k.box(k.at(-53.8, Y + 3.9, 40. + i * 4.), Vector3(.1, 1.1, 1.8), 'beam')
