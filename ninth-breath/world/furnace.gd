@@ -7,6 +7,7 @@ func _ready() -> void:
 	var k := Kit.new(91); var R := RandomNumberGenerator.new(); R.seed = 30
 	k.box(k.at(1.4, Y - .15, -5.5), Vector3(23.4, .3, 30.), 'floor_out', {bevel = 0., uv = .3, jitter = false, solid = true, skip = 'b'}); k.box(k.at(-1., Y + 4.42, -5.5), Vector3(20.4, .2, 30.), 'brick_hot', {uv = .3, bevel = 0.})
 	for q: Array in [[Vector3(-10.2, Y + 2.2, -5.5), Vector3(.5, 4.6, 30.)], [Vector3(12.7, Y + 2.2, -5.5), Vector3(.5, 4.9, 30.)], [Vector3(1.4, Y + 2.2, 9.6), Vector3(23.4, 4.6, .5)], [Vector3(1.4, Y + 2.2, -20.2), Vector3(23.4, 4.9, .5)], [Vector3(9.3, Y + 2.2, -4.5), Vector3(.5, 4.6, 28.)]]: k.box(k.at(q[0].x, q[0].y, q[0].z), q[1], 'brick_hot', {uv = .25, bevel = 0.}); k.solid(q[0], q[1])
+	k.box(k.at(9.1, Y + .10, -19.22), Vector3(1.0, .22, 1.46), 'brick_hot', {uv = .4, solid = true, bevel = .02})          # a sill, so the stair can be entered from its side
 	k.solids.append([Transform3D(Basis(Vector3.RIGHT, -atan2(.24, .3)), Vector3(11., -2.45, -16.2)), Vector3(2.8, .1, 7.9)])      # the stair, as a ramp for feet
 	for z in [-15.5, -10.5, -2., 1.5, 7.]:
 		for x in [-5.6, 4.6]: k.box(k.at(x, Y + 2.1, z), Vector3(.8, 4.4, .8), 'brick_hot', {uv = .3, solid = true, bevel = .03}); k.box(k.at(x, Y + 3.9, z), Vector3(1.3, .3, 1.3), 'stone', {bevel = .03})

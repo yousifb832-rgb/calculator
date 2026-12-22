@@ -38,16 +38,18 @@ func _physics_process(d: float) -> void:
 	if shut > .5: sp = 2.2 if G.skill('eye1') else 1.35
 	if holding and not run: sp *= .8
 	var w := Basis(Vector3.UP, yaw) * Vector3(mv.x, 0, mv.y) * sp; var h := Vector3(velocity.x, 0, velocity.z).lerp(w, 1. - exp(-d * 9.)); velocity = Vector3(h.x, velocity.y - 14. * d if not is_on_floor() else -.5, h.z)
-	if h.length() > .3 and is_on_floor(): _step_up(h, d)
+	if w.length() > .3 and is_on_floor(): _step_up(h if h.length() > .3 else w * .3, d)
 	move_and_slide(); speed = Vector3(get_real_velocity().x, 0, get_real_velocity().z).length(); rotation.y = 0.
 	_feet(d, run); _breath(d, run)
 func _step_up(h: Vector3, d: float) -> void:                                       # a stair is only a small wall
-	var m := h * d; if not test_move(global_transform, m): return
-	var up := Vector3(0, .38, 0); if test_move(global_transform, up): return
-	var t := global_transform.translated(up); var f := h.normalized() * maxf(m.length(), .06)
-	if test_move(t, f): return
-	var r := PhysicsRayQueryParameters3D.create(t.origin + f + h.normalized() * .25 + Vector3(0, .1, 0), t.origin + f + h.normalized() * .25 - Vector3(0, .5, 0), 1); var q := get_world_3d().direct_space_state.intersect_ray(r)
-	if q and q.position.y > global_position.y + .03: global_position.y = q.position.y + .02
+	var dir := h.normalized(); if not test_move(global_transform, dir * maxf(h.length() * d, .03), null, .001): return
+	var g := global_transform.translated(-dir * .04 + Vector3(0, .01, 0)); var up := Vector3(0, .38, 0); if test_move(g, up, null, .001): return
+	var t := global_transform.translated(up); var f := dir * .08
+	if test_move(g.translated(up), dir * .14, null, .001): return
+	var n := h.normalized(); var side := Vector3(-n.z, 0, n.x); var sp := get_world_3d().direct_space_state
+	for o in [[.25, 0.], [.36, 0.], [.3, .16], [.3, -.16], [.15, .24], [.15, -.24]]:
+		var c: Vector3 = t.origin + f + n * o[0] + side * o[1]; var q := sp.intersect_ray(PhysicsRayQueryParameters3D.create(c + Vector3(0, .1, 0), c - Vector3(0, .5, 0), 1))
+		if q and q.position.y > global_position.y + .03 and q.normal.y > .7: global_position.y = q.position.y + .02; return
 func _feet(d: float, run: bool) -> void:
 	stride += speed * d; bob += speed * d * 3.1
 	if stride > (1.35 if run else .82):

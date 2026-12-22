@@ -3,13 +3,14 @@ class_name Nav extends RefCounted
 
 const CELL := .4
 const AREA := {hall = Rect2(-12.8, -19.8, 25.6, 40.2), yard = Rect2(-27, 20.2, 54, 57.6), library = Rect2(-54, 36, 27, 24), paper = Rect2(27, 36, 26, 24), furnace = Rect2(-10, -20, 22.6, 29.6)}
-const DOOR := {'hall>yard': [Vector3(0, 0, 19.2), Vector3(0, 0, 21.4)], 'yard>library': [Vector3(-25.6, -1.2, 48), Vector3(-29, -.95, 48)], 'yard>paper': [Vector3(25.6, -1.2, 48), Vector3(29, -.95, 48)], 'hall>furnace': [Vector3(11, 0, -12.2), Vector3(11, -4.8, -19.)], 'yard>ascent': [Vector3(0, -1.2, 74.6), Vector3(0, -1.2, 78.)]}
+const DOOR := {'hall>yard': [Vector3(0, 0, 19.2), Vector3(0, 0, 21.4)], 'yard>library': [Vector3(-25.6, -1.2, 48), Vector3(-29, -.95, 48)], 'yard>paper': [Vector3(25.6, -1.2, 48), Vector3(29, -.95, 48)], 'hall>furnace': [Vector3(11, 0, -12.2), Vector3(10.6, -4.85, -19.15)], 'yard>ascent': [Vector3(0, -1.2, 74.6), Vector3(0, -1.2, 78.)]}
 var grid := {}
 static func floor_y(a: String, x: float, z: float) -> float:
 	match a:
 		'hall': return .62 if absf(x) < 5.8 and z < -14.8 else (.32 if absf(x) < 6.6 and z < -13.8 else 0.)
 		'yard': return 0. if z < 25. else maxf(-1.2, -(z - 25.) * .585) if absf(x) < 4.2 else -1.2
-		'library', 'paper': return -.95
+		'library': return -.95
+		'paper': return -.71 if x > 47.9 and x < 52.5 and z > 54.9 and z < 59.5 else -.95
 		'furnace': return -5.
 	return Ascent.floor_at(z)
 func build(a: String, solids: Array) -> void:
@@ -19,14 +20,18 @@ func build(a: String, solids: Array) -> void:
 		if t.basis.orthonormalized().y.y < .995: continue                                # ramps are for walking on
 		var f := floor_y(a, clampf(t.origin.x, r.position.x, r.end.x), clampf(t.origin.z, r.position.y, r.end.y))
 		if a == 'hall' and absf(t.origin.x) < 6. and t.origin.z < -14.: f = 0.
-		if t.origin.y + h.y < f + .45 or t.origin.y - h.y > f + 1.5: continue
+		if t.origin.y + h.y < f + (.3 if a == 'yard' else .45) or t.origin.y - h.y > f + 1.5: continue
 		var inv := t.affine_inverse(); var R := Vector2(h.x, h.z).length() + .5; var c0 := Vector2i(((Vector2(t.origin.x, t.origin.z) - Vector2(R, R) - r.position) / CELL).floor()); var c1 := Vector2i(((Vector2(t.origin.x, t.origin.z) + Vector2(R, R) - r.position) / CELL).ceil())
 		for x in range(maxi(c0.x, 0), mini(c1.x, g.region.size.x)):
 			for y in range(maxi(c0.y, 0), mini(c1.y, g.region.size.y)):
 				var p := g.get_point_position(Vector2i(x, y)); var q := inv * Vector3(p.x, t.origin.y, p.y)
 				if absf(q.x) < h.x + .37 and absf(q.z) < h.z + .37: g.set_point_solid(Vector2i(x, y))
 	if a == 'hall': _block(g, Rect2(9.2, -19.8, 3.6, 7.)); _block(g, Rect2(-7., -19.8, 14., 2.5))
-	if a == 'yard': _block(g, Rect2(-27, 24.4, 22.8, 1.)); _block(g, Rect2(4.2, 24.4, 22.8, 1.)); _block(g, Rect2(-27, 25.2, 22.8, .4)); _block(g, Rect2(4.2, 25.2, 22.8, .4))
+	if a == 'yard':
+		for s in [-1, 1]: _block(g, Rect2(s * 4.35 - .55, 24.4, 1.1, 3.2))
+		_block(g, Rect2(-27, 24.4, 22.8, 1.)); _block(g, Rect2(4.2, 24.4, 22.8, 1.)); _block(g, Rect2(-27, 25.2, 22.8, .4)); _block(g, Rect2(4.2, 25.2, 22.8, .4))
+	if a == 'library': _block(g, Rect2(-29., 48.9, 2., 1.2)); _block(g, Rect2(-29., 45.9, 2., 1.2))               # the open door leaves
+	if a == 'paper': _block(g, Rect2(27., 48.9, 2., 1.2)); _block(g, Rect2(27., 45.9, 2., 1.2))
 	if a == 'furnace': _block(g, Rect2(9., -17.6, 3.6, 28.))
 	grid[a] = g
 func _block(g: AStarGrid2D, r: Rect2) -> void:
@@ -79,14 +84,19 @@ static func hops(a: String, b: String) -> Array:                                
 					var n := p + [d[1]]; if d[1] == b: return n
 					seen[d[1]] = true; q.append(n)
 	return []
+static func on_stair(p: Vector3) -> bool: return p.x > 9.2 and p.x < 12.9 and p.z < -12.6 and p.y < -.15 and p.y > -4.7
 func route(from: Vector3, to: Vector3) -> PackedVector3Array:                          # all the way, through every door
 	var a := World.area_of(from); var b := World.area_of(to); var h := hops(a, b); var out := PackedVector3Array(); var p := from
-	if a == 'furnace' and from.y > -4.6: p = Vector3(11, -4.8, -19.); out.append(from); if b != 'furnace': out.append(Vector3(11, 0, -12.2)); p = Vector3(11, 0, -12.2)
+	if on_stair(from):
+		out.append(from)
+		if on_stair(to): out.append(to); return out
+		var up := b != 'furnace'; p = Vector3(11, 0, -12.2) if up else Vector3(10.6, -4.85, -19.15); out.append(p); h = hops('hall' if up else 'furnace', b)
+	elif b in ['hall', 'furnace'] and on_stair(to): h = hops(a, 'hall')
 	for i in h.size():
 		var end := to
 		if i < h.size() - 1:
 			var k: String = h[i] + '>' + h[i + 1]; var fw := DOOR.has(k); var d: Array = DOOR[k] if fw else DOOR[h[i + 1] + '>' + h[i]]; end = d[0] if fw else d[1]
-			if not (i == 0 and a == 'furnace' and from.y > -4.6): out.append_array(path(h[i], p, end)); out.append(end)
+			out.append_array(path(h[i], p, end)); out.append(end)
 			p = d[1] if fw else d[0]; out.append(p)
 		else: out.append_array(path(h[i], p, end)); out.append(end)
 	return out

@@ -21,13 +21,17 @@ func ring_around(c: Vector3, r: float, n: int) -> void:                         
 	while k < n and i < 40:
 		var a := i * 2.4; var p := c + Vector3(cos(a), 0, sin(a)) * (r + .22 * (i % 4)); i += 1; if not nav.open_at('paper', p): continue
 		var q: Dictionary = folk[k]; k += 1; if q.gone > 0.: continue
-		q.n.position = Vector3(p.x, -.95, p.z); q.n.rotation.y = atan2(c.x - p.x, c.z - p.z); q.shy = 3.; pose(q, 1)
+		q.n.position = Vector3(p.x, Nav.floor_y('paper', p.x, p.z), p.z); q.n.rotation.y = atan2(c.x - p.x, c.z - p.z); q.shy = 3.; pose(q, 1)
 func _physics_process(d: float) -> void:
 	step_t -= d; var pp := P.global_position; var near := []
 	for q in folk:
 		if q.gone > 0. and q.gone < 1.: q.gone = minf(q.gone + d * .4, 1.); q.n.set_instance_shader_parameter('burn', q.gone); q.n.visible = q.gone < .97; if q.gone > .5: q.n.get_child(0).set_meta('on', false)
 		if q.gone <= 0. and q.awake: near.append([q.n.global_position.distance_to(pp), q])
 	if not awake or P.frozen: return
+	if World.area_of(pp) != 'paper':                                                     # you left; when you come back they stand as if nothing happened
+		for q in folk:
+			if q.gone <= 0. and q.n.position != q.home and not P.sees(q.n.global_position + Vector3(0, 1.2, 0)) and pp.distance_to(q.n.global_position) > 4.: q.n.position = q.home; q.n.rotation.y = q.hyaw; q.path = PackedVector3Array()
+		return
 	near.sort_custom(func(a, b): return a[0] < b[0]); var lim := 3 if G.S.breath < 3 else (5 if G.S.breath < 5 else 7); var mir: bool = G.has('mirror') > 0
 	for i in near.size():
 		var q: Dictionary = near[i][1]; var n: Node3D = q.n; var dist: float = near[i][0]; var c := n.global_position; q.shy = maxf(q.shy - d, 0.)
@@ -44,5 +48,5 @@ func _physics_process(d: float) -> void:
 			var m := v.normalized() * sp * d
 			for o in near:
 				var u: Vector3 = c - o[1].n.global_position; if o[1] != q and u.length() < .75 and u.length() > .01: m += u.normalized() * d * .5
-			n.position += m; n.position.y = -.95; n.rotation.y = atan2(pp.x - c.x, pp.z - c.z); q.walked += sp * d; moved_ever = true
+			n.position += m; n.position.y = Nav.floor_y('paper', n.position.x, n.position.z); n.rotation.y = atan2(pp.x - c.x, pp.z - c.z); q.walked += sp * d; moved_ever = true
 			if q.walked > .9: q.walked = 0.; pose(q, (q.pose + 1 + randi() % 2) % 3); if step_t <= 0.: step_t = randf_range(1.2, 2.6); A.at('paperstep', c, -4., randf_range(.9, 1.15), 4.)

@@ -2,7 +2,7 @@ extends Node3D
 ## The Ninth Breath. This is the director: it builds the mountain, tells the story and decides who comes for you.
 
 var W: World; var P: Player; var nav: Nav; var fx: Fx; var lord: Lord; var papers: Papers; var rit: Ritual; var hud: Hud; var menu: Menu; var body: BodyScreen; var things: Things
-var helds: Array = []; var mode := 'title'; var busy := false; var idle := 0.; var poll := 0.; var here := ''; var lid: Node3D; var lamp_node: Node3D; var bolt_t := 3.; var marks: Array = []; var crowd: Array = []; var crowd_i := -20.; var tablet: Label3D; var ending := ''; var look_t := 0.; var win_t := 9.; var stand_t := 0.; var hold_t := 0.; var held_ever := false; var glare := 0.; var storm := 0.; var drain := 1.; var peak_ring: Array = []; var sun: DirectionalLight3D; var abort_t := 0.
+var helds: Array = []; var mode := 'title'; var busy := false; var idle := 0.; var poll := 0.; var here := ''; var lid: Node3D; var lamp_node: Node3D; var bolt_t := 3.; var marks: Array = []; var crowd: Array = []; var crowd_i := -20.; var tablet: Label3D; var ending := ''; var look_t := 0.; var win_t := 9.; var stand_t := 0.; var hold_t := 0.; var held_ever := false; var glare := 0.; var storm := 0.; var drain := 1.; var peak_ring: Array = []; var sun: DirectionalLight3D; var abort_t := 0.; var last_taker := ''
 const HELD := [['library', Vector3(-40.6, -.95, 44.5), 0., 1], ['library', Vector3(-47.4, -.95, 54.4), 1.6, 1], ['library', Vector3(-30.2, -.95, 51.2), 3.1, 4], ['yard', Vector3(16., -1.2, 39.), 2.2, 3], ['yard', Vector3(-17., -1.2, 60.), -1., 5], ['hall', Vector3(10.8, 0., -5.8), 0., 5], ['hall', Vector3(-10.9, 0., 4.), 1.2, 6], ['furnace', Vector3(-3.2, -5., 4.2), 0., 5], ['furnace', Vector3(5.8, -5., -3.2), 2.4, 5], ['furnace', Vector3(-7.4, -5., -14.), 1., 6]]
 const GONE := [0, 0, 5, 11, 18, 27, 38, 52, 70, 70]
 
@@ -18,7 +18,7 @@ func _ready() -> void:
 	apply_quality(); print('BUILT ', Time.get_ticks_msec())
 	var a := OS.get_cmdline_user_args()
 	if '--shot' in a: add_child(load('res://play/shots.gd').new()); return
-	if G.bot: var b: Node = load('res://play/bot.gd').new(); b.set('M', self); add_child(b); return
+	if G.bot: var b: Node = load('res://tools/probe.gd' if 'probe' in a else 'res://play/bot.gd').new(); b.set('M', self); add_child(b); return
 	title()
 static func _mark_mat() -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load('res://shaders/mark.gdshader'); return m
@@ -185,7 +185,7 @@ func _thin_hall() -> void: if W.area != 'hall': var pos := P.position; apply(); 
 func _bride() -> void:                                                                   # the lights go out; when they return everyone has come closer
 	if done('bride'): return
 	G.once('bride'); await secs(1.4); while W.area != 'paper' or P.frozen or rit.on: await secs(.5)
-	A.play('blow', 2.); W.paper.fires.all(0.); P.lamp_light.visible = false; await secs(1.7); papers.bride.awake = true; papers.ring_around(P.global_position, 2.7, 9); papers.bride.n.position = P.global_position + P.forward() * Vector3(1, 0, 1) * 1.9; papers.bride.n.position.y = -.95; papers.bride.n.rotation.y = P.yaw + PI + PI; papers.bride.shy = 4.
+	A.play('blow', 2.); W.paper.fires.all(0.); P.lamp_light.visible = false; await secs(1.7); papers.bride.awake = true; papers.ring_around(P.global_position, 2.7, 9); papers.bride.n.position = P.global_position + P.forward() * Vector3(1, 0, 1) * 1.9; papers.bride.n.position.y = Nav.floor_y('paper', papers.bride.n.position.x, papers.bride.n.position.z); papers.bride.n.rotation.y = P.yaw + PI + PI; papers.bride.shy = 4.
 	var v: Vector3 = P.global_position - papers.bride.n.global_position; papers.bride.n.rotation.y = atan2(v.x, v.z); A.at('paperstep', papers.bride.n.global_position, 2.); await secs(.9); W.paper.fires.all(1.); P.lamp_light.visible = true; A.play('sting', -3.); A.at('suona', papers.bride.n.global_position, 6.); P.shake = .4; whisper('m16')
 
 # ================================================================ being taken
@@ -198,7 +198,8 @@ func taken(n: Node3D) -> void:
 		elif n == lord: lord.leave(); lord.timer = 60.
 		else: for q in papers.folk: q.shy = 7.
 		return
-	busy = true; if rit.on: rit.stop()
+	last_taker = 'held' if n is Held else ('master' if n == lord else 'paper'); busy = true
+	if rit.on: rit.stop()
 	rit.clear(); P.frozen = true; P.want_shut = false; P.shut = 0.; P.velocity = Vector3.ZERO; P.want_seat = false; hud.act_key = ''; var c := P.cam.global_position; var f := P.forward() * Vector3(1, 0, 1); var h: float = 1.56 if n is Held else (.86 if n == lord else 1.55); var v := n.global_position - P.global_position; v.y = 0.; f = v.normalized() if v.length() > .1 else f.normalized()
 	n.global_position = Vector3(P.global_position.x, c.y - h - .03, P.global_position.z) + f * (.62 if n is Held else .74); n.rotation.y = atan2(-f.x, -f.z); if n is Held: n.live = false; n.head.rotation = Vector3.ZERO
 	P.look_at_p = n.global_position + Vector3(0, h, 0); glare = 1.; A.play('shriek', -10. if G.set.calm else 1.); A.play('sting', -14. if G.set.calm else 0.); fx.hurt = .25 if G.set.calm else .8; P.shake = .5 if G.set.calm else 1.2; var g := OmniLight3D.new(); g.light_color = Color(1., .75, .55); g.light_energy = 1.6; g.omni_range = 2.6; add_child(g); g.global_position = c + Vector3(0, -.25, 0) + f * .1
@@ -244,7 +245,9 @@ func _last(d: float) -> void:
 	var k := P.key('breath'); P.holding = k
 	if k and not held_ever: held_ever = true; A.play('longinhale', -4.); whisper('m32'); W.ascent.fires.wave(P.global_position, .22, 0., 0.)
 	if ending != 'wait' or not held_ever: return
-	if k: hold_t += d; P.air = 1. - hold_t / 46.; fx.black = clampf((hold_t - 26.) / 20., 0., 1.) * .96; fx.black_to = fx.black; A.loop('heart', clampf(1.2 - hold_t / 30., 0., 1.)); if hold_t > 46.: _end_hold()
+	if k:
+		hold_t += d; P.air = 1. - hold_t / 46.; fx.black = clampf((hold_t - 26.) / 20., 0., 1.) * .96; fx.black_to = fx.black; A.loop('heart', clampf(1.2 - hold_t / 30., 0., 1.))
+		if hold_t > 46.: _end_hold()
 	elif hold_t > 1.2: _end_exhale()
 	else: held_ever = false; hold_t = 0.
 func _release() -> void: P.ritual = false; P.remove_meta('last'); P.holding = false; P.air = 1.; P.frozen = true; A.loop('heart', 0.)
