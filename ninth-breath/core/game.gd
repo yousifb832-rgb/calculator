@@ -10,7 +10,7 @@ const NEW := {v = 1, breath = 0, dev = 0., points = 0, skills = {}, items = {tal
 var S: Dictionary = NEW.duplicate(true); var set := {lang = '', voice = '', quality = 2, vol = .9, sens = 1., bright = 1., full = true, calm = false}
 var bot := false; var dirty := 0.
 func _ready() -> void:
-	bot = '--bot' in OS.get_cmdline_user_args(); var d = _read(SETF)
+	bot = '--bot' in OS.get_cmdline_user_args() or '--shot' in OS.get_cmdline_user_args(); var d = _read(SETF)
 	if d is Dictionary:
 		for k in d:
 			if set.has(k): set[k] = d[k]

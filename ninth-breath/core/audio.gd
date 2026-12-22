@@ -2,7 +2,7 @@ extends Node
 ## Sound: one-shots in the world, loops that follow the place, music that follows the danger, and his voice.
 
 var list := {}; var loops := {}; var voice: AudioStreamPlayer; var pool: Array = []; var pool3: Array = []; var music: AudioStreamPlayer; var music_want := ''; var tension := 0.; var closed := 0.; var _last := {}
-const LOOP := {hall = 'drone', yard = 'wind', library = 'drone', paper = 'drone2', furnace = 'furnace', ascent = 'wind2', peak = 'wind2', whisper = 'whisper', drip = 'drip', heart = 'heart', near = 'near', spirit = 'spirit', fire = 'fire'}
+const LOOP := {hall = 'drone', yard = 'wind', library = 'drone', paper = 'drone2', furnace = 'furnace', ascent = 'wind2', peak = 'wind2', whisper = 'whisper', drip = 'drip', heart = 'heart', near = 'near', spirit = 'spirit', fire = 'fire', mine = 'mybreath'}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for b: Array in [['World', 'Master'], ['Voice', 'Master'], ['Music', 'Master'], ['Body', 'Master']]: AudioServer.add_bus(); var i := AudioServer.bus_count - 1; AudioServer.set_bus_name(i, b[0]); AudioServer.set_bus_send(i, b[1])
@@ -43,7 +43,7 @@ func loop(k: String, vol: float) -> void:                                # targe
 		if vol <= 0. or not list.has(LOOP[k]): return
 		var p := AudioStreamPlayer.new(); p.stream = _pick(LOOP[k])
 		if p.stream is AudioStreamOggVorbis: p.stream.loop = true
-		p.bus = 'Body' if k in ['heart', 'spirit', 'near', 'whisper'] else 'World'; p.volume_db = -60.; add_child(p); p.play(randf() * p.stream.get_length()); loops[k] = [p, 0., 0.]
+		p.bus = 'Body' if k in ['heart', 'spirit', 'near', 'whisper', 'mine'] else 'World'; p.volume_db = -60.; add_child(p); p.play(randf() * p.stream.get_length()); loops[k] = [p, 0., 0.]
 	loops[k][2] = vol
 func song(k: String) -> void: music_want = k
 func _process(d: float) -> void:

@@ -12,7 +12,7 @@ def load(pat, a=0., n=None, ch=1):
 def save(x, name, sub='sfx', q=4):
     x = np.clip(x, -1, 1); os.makedirs(f'{out}/{sub}', exist_ok=True)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1]), '-i', '-', '-c:a', 'libvorbis', '-q:a', str(q), f'{out}/{sub}/{name}.ogg'], input=x.astype(np.float32).tobytes(), check=True)
-def env(x, w=.02): k = int(w * SR); m = np.sqrt(np.convolve((x ** 2).mean(1), np.ones(k) / k, 'same')); return m
+def env(x, w=.02): k = int(w * SR); c = np.cumsum(np.r_[0, np.pad((x ** 2).mean(1), (k // 2, k - k // 2))]); return np.sqrt(np.maximum(c[k:] - c[:-k], 0) / k)[:len(x)]
 def level(x, db=-20., peak=.89):                              # loudest half second to the target, never over the peak
     e = env(x, .25); g = 10 ** (db / 20) / max(e.max(), 1e-6); return x * min(g, peak / max(np.abs(x).max(), 1e-6))
 def trim(x, thr=.02, tail=.15):

@@ -44,6 +44,7 @@ func _ready() -> void:
 			for c in 9: tb.append(Transform3D(Basis(Vector3.UP, R.randf_range(-.06, .06)) * Basis(Vector3.RIGHT, -.04), Vector3(s * 4.05 + (c - 4) * .37, .9 + r * .42, -18.46 - r * .22))); td.append(Color(R.randf(), 0, 0, 0)); n += 1
 		k.solid(Vector3(s * 4.05, 1.6, -19.1), Vector3(3.5, 3., 1.7))
 	k.lathe(k.at(0, .61, -15.6), [Vector2(0, 0), Vector2(.78, 0), Vector2(.84, .05), Vector2(.84, .11), Vector2(.74, .17), Vector2(0, .16)], 32, 'linen_red', {uv = 1.2})
+	k.solids.append([Transform3D(Basis(Vector3.RIGHT, .40), Vector3(0, .22, -14.1)), Vector3(11.4, .1, 1.75)])
 	# stair to the cellar
 	for i in 20: k.box(k.at(11., -.15 - i * .24, -13.3 - i * .3), Vector3(2.8, .3, .34), 'stone', {bevel = .02})
 	k.commit(self, 'hall'); solids = k.solids

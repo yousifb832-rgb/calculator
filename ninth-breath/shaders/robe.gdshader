@@ -16,6 +16,7 @@ varying vec3 lp;
 void vertex(){ seed = multi ? INSTANCE_CUSTOM.x : 0.; lp = VERTEX; if (multi && INSTANCE_CUSTOM.y > .5) VERTEX = vec3(0.); }
 float n(vec2 p){ return texture(noise, p).r; }
 void fragment(){
+	if (!(dot(NORMAL, NORMAL) > .3)) NORMAL = vec3(0., 0., 1.);                 // a fold with no direction must not poison the screen
 	vec3 r = vec3(UV.x, UV2.x, 1. - UV.y); r.z = 1. - UV.y;   // glTF flips V
 	vec2 w = abs(NORMAL.x) > 2. ? r.yz : r.xz;
 	float ang = atan(r.x, -r.y + 1e-4); vec2 cu = vec2(ang * .22, r.z);
@@ -35,11 +36,11 @@ void fragment(){
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.)).xyz + 1e-5); if (!FRONT_FACING) wn = -wn;
 	float up = smoothstep(.25, .95, wn.y); float d = up * dust * smoothstep(.25, .75, n(lp.xz * 1.3 + seed) + .25) * mix(.5, 1., COLOR.r);
 	c = mix(c, vec3(.40, .38, .35), d * .6);
-	float ao = pow(COLOR.r, 1.6); c *= mix(.22, 1., ao); if (!FRONT_FACING) c *= .35;
+	float ao = pow(clamp(COLOR.r, 0., 1.), 1.6); c *= mix(.22, 1., ao); if (!FRONT_FACING) c *= .35;
 	float eaten = n(cu * 2.3 + seed * 1.9 + .37), edge = smoothstep(hem + .30, hem, r.z) + smoothstep(.10, .2, along) * step(.27, abs(r.x)) * step(.6, r.z);
 	if (eaten < rot * (.16 + .30 * edge)) discard;
 	float burn = n(lp.xy * .9 + lp.z) ; if (burn < ash * 1.05) discard; EMISSION = vec3(1., .72, .38) * smoothstep(ash * 1.05 + .05, ash * 1.05, burn) * step(.001, ash) * 4.;
 	ALBEDO = c; ROUGHNESS = mix(.86, 1., d); SPECULAR = .25; AO = ao; AO_LIGHT_AFFECT = .3;
 	NORMAL_MAP = texture(weave_n, cu * vec2(9., 7.)).rgb; NORMAL_MAP_DEPTH = .7;
-	TANGENT = normalize(cross(vec3(0., 1., 0.), NORMAL) + vec3(1e-4, 0., 0.)); BINORMAL = normalize(cross(NORMAL, TANGENT));
+	vec3 tg = cross(vec3(0., 1., 0.), NORMAL); TANGENT = dot(tg, tg) > 1e-6 ? normalize(tg) : vec3(1., 0., 0.); vec3 bn = cross(NORMAL, TANGENT); BINORMAL = dot(bn, bn) > 1e-6 ? normalize(bn) : vec3(0., 1., 0.);
 }

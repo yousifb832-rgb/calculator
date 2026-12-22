@@ -4,6 +4,12 @@ class_name Ascent extends Node3D
 const Y0 := -1.2; const RISE := .18; const RUN := .36; const Z0 := 77.5; var fires: Fires; var solids: Array = []; var top := Vector3.ZERO; var peak := Vector3.ZERO; var marks: Array = []; var seat := Vector3.ZERO; var bolt: MeshInstance3D; var flash: DirectionalLight3D; var clouds: MeshInstance3D
 static func step_at(i: float) -> Vector3:                                              # three flights with a landing after 33 and 66
 	var l := floorf(minf(i, 98.) / 33.); return Vector3(0, Y0 + i * RISE, Z0 + i * RUN + l * 3.4)
+static func floor_at(z: float) -> float:
+	for f in 3:
+		var a := step_at(f * 33)
+		if z < a.z: return a.y
+		if z < a.z + 33 * RUN: return a.y + (z - a.z) / RUN * RISE
+	var t := Y0 + 99 * RISE; var e := step_at(99).z + 1.6 + 8.8; return t + clampf((z - e) / 2.4, 0., 1.) * 1.2
 func _ready() -> void:
 	var k := Kit.new(101); var R := RandomNumberGenerator.new(); R.seed = 44
 	for i in 99: var p := step_at(i + 1); var q := step_at(i); k.box(Transform3D(Basis(Vector3.UP, R.randf_range(-.004, .004)) * Basis(Vector3.BACK, R.randf_range(-.006, .006)), Vector3(R.randf_range(-.03, .03), p.y - .19, q.z + RUN * .5 + .03)), Vector3(5.6, .38, RUN + .08), 'stone', {bevel = .025, uv = .4})
@@ -35,7 +41,9 @@ func _ready() -> void:
 	var c := MeshInstance3D.new(); c.mesh = Props.cushion(); c.position = seat; add_child(c); var c2 := MeshInstance3D.new(); c2.mesh = Props.cushion(); c2.position = top + Vector3(0, 0, 4.4); add_child(c2)
 	for i in 26:
 		var t := i / 26.; var p := step_at(t * 99.); var s := -1 if i % 2 else 1; var r := Props.glb('cliffrock' if i % 3 == 0 else 'boulder'); var sc := R.randf_range(.45, .8) if i % 3 == 0 else R.randf_range(2.2, 4.4); r.scale = Vector3.ONE * sc; r.position = p + Vector3(s * (R.randf_range(6., 8.) if i % 3 == 0 else R.randf_range(4.8, 7.)), R.randf_range(-3.4, -1.6), 0); r.rotation = Vector3(R.randf_range(-.3, .3), PI / 2 * s + R.randf_range(-.5, .5), R.randf_range(-.2, .2)); add_child(r); _dark(r)
-	for i in 10: var a := TAU * i / 10. + .3; var r := Props.glb('cliffrock'); r.scale = Vector3.ONE * 1.1; r.position = peak + Vector3(cos(a) * 14., -6.4, sin(a) * 14.); r.rotation.y = -a + PI / 2; add_child(r); _dark(r)
+	for i in 10:
+		var a := TAU * i / 10. + .3; if sin(a) < -.55: continue
+		var r := Props.glb('cliffrock'); r.scale = Vector3.ONE * 1.1; r.position = peak + Vector3(cos(a) * 14., -6.4, sin(a) * 14.); r.rotation.y = -a + PI / 2; add_child(r); _dark(r)
 	var cy := Courtyard.new(); cy._tree(Vector3(-5.6, step_at(20).y - 1., step_at(20).z), 55, 1.3); cy._tree(Vector3(5.8, step_at(52).y - 1., step_at(52).z), 57, 1.5); cy._tree(Vector3(-6., step_at(84).y - 1., step_at(84).z), 58, 1.4); cy._tree(peak + Vector3(8.6, 0, 6.), 59, 1.2)
 	for n in cy.get_children(): cy.remove_child(n); add_child(n)
 	cy.free()

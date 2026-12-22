@@ -17,6 +17,7 @@ uniform vec3 dust_c : source_color = vec3(.36, .34, .31);
 varying vec3 wp; varying vec3 wn;
 void vertex(){ wp = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz; wn = normalize(mat3(MODEL_MATRIX) * NORMAL); }
 void fragment(){
+	if (!(dot(NORMAL, NORMAL) > .3)) NORMAL = vec3(0., 0., 1.);                 // a fold with no direction must not poison the screen
 	vec3 c = texture(tex_c, UV).rgb; vec3 a = texture(tex_a, UV).rgb; float big = texture(noise, wp.xz * .061 + wp.y * .043).r, mid = texture(noise, wp.xz * .31 + wp.yy * vec2(.23, .29)).r;
 	c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, sat) * tint;
 	c *= mix(1., mix(.45, 1.15, big) * mix(.7, 1.1, mid), grime); c *= mix(.35, 1., COLOR.r);
