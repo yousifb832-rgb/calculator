@@ -2,7 +2,7 @@ extends Node
 ## Plays the whole game by itself, to prove that it can be finished: --bot [ending] [seed]
 ## It walks, breathes and sits like a person, using only what a person could use.
 
-var M: Node3D; var P: Player; var way := PackedVector3Array(); var wi := 0; var aim := Vector3.ZERO; var stuck := 0.; var lastp := Vector3.ZERO; var plan_t := 0.; var clock := 0.; var want_end := 'free'; var log_t := 0.; var use_t := 0.; var state := ''; var bk := 0.; var sit_t := 0.; var deaths := 0; var seen_breath := -1; var greedy := false; var todo := ''; var tele := 0; var turn_t := 0.; var limit := 5400.
+var M: Node3D; var P: Player; var way := PackedVector3Array(); var wi := 0; var aim := Vector3.ZERO; var stuck := 0.; var lastp := Vector3.ZERO; var plan_t := 0.; var clock := 0.; var want_end := 'free'; var log_t := 0.; var use_t := 0.; var state := ''; var bk := 0.; var sit_t := 0.; var deaths := 0; var seen_breath := -1; var greedy := false; var todo := ''; var tele := 0; var turn_t := 0.; var limit := 5400.; var film := OS.get_environment('FILM'); var film_n := 0; var film_t := 3.
 func _ready() -> void:
 	P = M.P; process_mode = Node.PROCESS_MODE_ALWAYS; var a := OS.get_cmdline_user_args(); var i := a.find('--bot'); if a.size() > i + 1: want_end = a[i + 1]
 	if a.size() > i + 2: seed(int(a[i + 2]))
@@ -20,7 +20,8 @@ func _process(d: float) -> void:
 	b.move = Vector2.ZERO; b.run = false; b.breath = false; b.back = false
 	if G.S.breath != seen_breath: seen_breath = G.S.breath; say('BREATH')
 	if G.S.taken != deaths: deaths = G.S.taken; say('TAKEN by ' + M.last_taker); way = PackedVector3Array(); tele = 0
-	log_t -= d
+	log_t -= d; film_t -= d
+	if film_t <= 0. and film != '': film_t = 9.; film_n += 1; get_viewport().get_texture().get_image().save_jpg('%s/%s_%03d.jpg' % [film, want_end, film_n], .8)
 	if log_t <= 0.: log_t = 40.; say('... %s %s busy=%s frozen=%s end=%s hold=%.1f mode=%s' % [state, todo, M.busy, P.frozen, M.ending, M.hold_t, M.mode])
 	if G.S.time > limit or clock > limit * 1.4: say('TIME IS UP'); get_tree().quit(); return
 	use_t = maxf(use_t - d, 0.)
@@ -84,7 +85,7 @@ func _walk(b: Dictionary, d: float) -> void:
 		for q in M.papers.folk:
 			var dd: float = q.n.global_position.distance_to(me); if q.gone <= 0. and q.awake and dd < nd: nd = dd; bq = q
 		if bq != null and fmod(G.S.time, 1.6) < 1.1: P.face(bq.n.global_position + Vector3(0, 1.1, 0)); var v2 := Vector3(way[wi].x - me.x, 0, way[wi].z - me.z).normalized(); var l2 := Basis(Vector3.UP, P.yaw).inverse() * v2; b.move = Vector2(l2.x, l2.z)
-	b.run = M.W.area in ['yard', 'ascent'] and not danger or M.W.area == 'paper'
+	b.run = (M.W.area in ['yard', 'ascent'] and not danger or M.W.area == 'paper') and flat > 3.
 	if G.has('talisman') > 0 and use_t <= 0.: _defend(b)
 	if M.W.area == 'ascent': _dodge(b, me)
 	stuck = stuck + d if me.distance_to(lastp) < .25 * d + .002 else 0.; lastp = me

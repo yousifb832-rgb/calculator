@@ -173,6 +173,7 @@ func _cast_done(won: bool) -> void:
 		G.S.fails += 1; G.S.pill = 0; G.madden(13.); hud.big(L.t(rit.result), L.t('lostx'), 4.5, Look.RED); A.play('sting', -12., .7); fx.hurt = .5; P.shake = .4; G.save(); _mad_check(); await secs(1.6); P.want_seat = false; return
 	b += 1; G.S.breath = b; G.S.points += 1; G.S.fails = 0; G.S.pill = 0; G.S.wells.append(k); G.S.well = k; hud.big(L.t('won'), L.t('breath_n', b), 2.6, Look.GOLD); A.play('bowl', 3.); fx.wave(P.global_position, Look.GOLD, 30.); busy = true; await secs(2.6); hud.card(b); things.refresh(); fx.goal = goal(); G.save(); await secs(2.2); P.want_seat = false; busy = false; _after(b, k)
 func _after(b: int, k: String) -> void:                                                 # every breath takes something
+	papers.mercy = 0
 	for h in helds: var on: bool = b >= h.get_meta('min') and b < 8; if on != h.live: h.live = on; h.visible = on; h.soul.set_meta('on', on); h.reset()
 	var line: String = {2: 'm18', 3: 'm19', 4: 'm25', 5: 'm20', 6: 'm21', 7: 'm22', 8: 'm23'}.get(b, ''); await secs(4.); if line != '': whisper(line)
 	if k == 'pap2' or (k == 'pap1' and 'pap2' in G.S.wells): _bride()
@@ -200,6 +201,7 @@ func taken(n: Node3D) -> void:
 		else: for q in papers.folk: q.shy = 7.
 		return
 	last_taker = 'held' if n is Held else ('master' if n == lord else 'paper'); busy = true
+	if last_taker == 'paper': papers.mercy = mini(papers.mercy + 1, 4)                      # every time they take you they come a little slower
 	if rit.on: rit.stop()
 	rit.clear(); P.frozen = true; P.want_shut = false; P.shut = 0.; P.velocity = Vector3.ZERO; P.want_seat = false; hud.act_key = ''; var c := P.cam.global_position; var f := P.forward() * Vector3(1, 0, 1); var h: float = 1.56 if n is Held else (.86 if n == lord else 1.55); var v := n.global_position - P.global_position; v.y = 0.; f = v.normalized() if v.length() > .1 else f.normalized()
 	n.global_position = Vector3(P.global_position.x, c.y - h - .03, P.global_position.z) + f * (.62 if n is Held else .74); n.rotation.y = atan2(-f.x, -f.z); if n is Held: n.live = false; n.head.rotation = Vector3.ZERO

@@ -23,7 +23,7 @@ func _process(d: float) -> void:
 	sub_t -= d; tip_t -= d; mid_t -= d; goal_t -= d; bell_wait = maxf(bell_wait - d, 0.)
 	if tip_t <= -.6 and not tips.is_empty(): var q: Array = tips.pop_front(); tip.text = L.t(q[0]); tip_t = q[1]
 	for q: Array in [[sub, sub_t], [tip, tip_t], [mid, mid_t], [midb, mid_t], [goal, goal_t]]: q[0].modulate.a = move_toward(q[0].modulate.a, 1. if q[1] > 0. else 0., d * 2.2)
-	act.text = act_key if act_key != '' else act.text; act.modulate.a = move_toward(act.modulate.a, 1. if act_key != '' else 0., d * 6.); c.queue_redraw(); bag.queue_redraw(); c.visible = not quiet
+	act.anchor_top = .20 if rit.on else .62; act.anchor_bottom = act.anchor_top; act.text = act_key if act_key != '' else act.text; act.modulate.a = move_toward(act.modulate.a, 1. if act_key != '' else 0., d * 6.); c.queue_redraw(); bag.queue_redraw(); c.visible = not quiet
 func _draw_ring() -> void:
 	var o := c.size / 2; var t := Time.get_ticks_msec() * .001
 	if rit.on and rit.cast < 0. and rit.t > -1.:

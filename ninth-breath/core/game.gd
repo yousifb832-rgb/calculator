@@ -14,6 +14,7 @@ func _ready() -> void:
 	if d is Dictionary:
 		for k in d:
 			if set.has(k): set[k] = d[k]
+	if d == null and RenderingServer.get_video_adapter_type() in [RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU] and not bot: set.quality = 0      # a machine without a real graphics card starts low
 	if set.lang == '':
 		var o := OS.get_locale_language(); set.lang = o if o in L.LANGS else 'en'
 	if set.voice == '': set.voice = set.lang

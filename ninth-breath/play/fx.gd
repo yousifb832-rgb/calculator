@@ -19,7 +19,7 @@ func _process(d: float) -> void:
 	for n: Node3D in spirits:
 		if is_instance_valid(n): n.visible = s > .62 and n.get_meta('on', true)
 	if s > .5: sm.set_shader_parameter('shut', s); sm.set_shader_parameter('now', now); sm.set_shader_parameter('me', P.global_position); sm.set_shader_parameter('waves', waves); sm.set_shader_parameter('wave_c', wc); sm.set_shader_parameter('mad', G.S.dev * .01)
-	th_t -= d; var on := s > .6 and show_thread and goal != null; thread.visible = on
+	th_t -= d; var on: bool = s > .6 and show_thread and goal != null and not P.want_seat and P.global_position.distance_to(goal) > 1.6; thread.visible = on
 	if on and th_t <= 0.: th_t = .35; _spin()
 	black = move_toward(black, black_to, d * black_v); hurt = maxf(hurt - d * .8, 0.); white = maxf(white - d * 1.4, 0.)
 	for k: Array in [['shut', s], ['mad', clampf(G.S.dev * .01, 0., 1.)], ['grey', grey], ['air', P.air], ['bright', G.set.bright], ['hurt', hurt], ['white', white * (.35 if G.set.calm else 1.)], ['black', black], ['cold', cold], ['now', fmod(now, 1000.)]]: lens.set_shader_parameter(k[0], k[1])
