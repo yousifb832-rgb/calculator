@@ -174,4 +174,11 @@ func roof(t: Transform3D, w: float, run: float, rise: float, o := {}) -> void:  
 		for i in nx + 1: var u := -1. + 2. * i / nx; var v := float(j) / nz; var p: Vector3 = f.call(u, v); var e := .006; var px: Vector3 = f.call(minf(u + e, 1.), v) - f.call(maxf(u - e, -1.), v); var pz: Vector3 = f.call(u, minf(v + .02, 1.)) - f.call(u, maxf(v - .02, 0.)); var n := (t.basis * pz.cross(px)).normalized(); var T := (t.basis * px).normalized(); d.v.append(t * p); d.n.append(n); d.t.append_array([T.x, T.y, T.z, 1.]); d.u.append(Vector2(p.x * .4, v * run * .5)); d.c.append(Color(.75 + .25 * float(i % 6 > 1 and i % 6 < 5), 0, 0))
 	for j in nz:
 		for i in nx: var q: int = i0 + j * (nx + 1) + i; d.i.append_array([q, q + 1, q + nx + 1, q + 1, q + nx + 2, q + nx + 1])
+	var b := _s('planks'); var b0: int = b.v.size()                                        # boards under the tiles, for whoever stands below
+	for j in 7:
+		for i in 13:
+			var u := -1. + i / 6.; var v := j / 6.; var ww := w / 2. - hip * (1. - v); var y := -rise * (1. - pow(1. - v, 1.55)) + lift * pow(absf(u), 5.) * v * v - .09; var n := (t.basis * Vector3(0, -run, -rise * 1.2)).normalized(); var T := (t.basis * Vector3.RIGHT).normalized()
+			b.v.append(t * Vector3(u * ww, y, v * run)); b.n.append(n); b.t.append_array([T.x, T.y, T.z, 1.]); b.u.append(Vector2(u * ww * .5, v * run * .5)); b.c.append(Color(.55, 0, 0))
+	for j in 6:
+		for i in 12: var q: int = b0 + j * 13 + i; b.i.append_array([q, q + 13, q + 1, q + 1, q + 13, q + 14])
 	for i in int(w / .45): var x := -w / 2 + .22 + i * .45; var u := x / (w / 2); box(t * Transform3D(Basis(Vector3.RIGHT, .32), Vector3(x, -rise - .14 + lift * pow(absf(u), 5.), run - .55)), Vector3(.1, .12, 1.3), 'beam', {bevel = 0.})

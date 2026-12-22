@@ -10,12 +10,13 @@ JOBS = {  # name: (file, triangles, height in metres or None, texture size)
  'table': ('raw/table/table.gltf', 4000, None, 1024), 'cliffrock': ('raw/cliffrock/cliffrock.gltf', 9000, None, 1024), 'stool': ('raw/stool/stool.gltf', 3000, None, 512), 'screen': ('raw/screen/screen.gltf', 5000, None, 1024)}
 only = sys.argv[3:] or JOBS
 for n in only:
-    f, tris, h, ts = JOBS[n]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{raw}/{f}')
+    f, tris, h, ts = JOBS[n]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=f'{raw}/{f}', merge_vertices=True)
     ms = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     if n in ('boulder', 'rock7', 'rock9', 'cliffrock') and len(ms) > 1: ms = sorted(ms, key=lambda o: -len(o.data.polygons))[:1]
     for o in ms: o.data = o.data.copy(); o.data.transform(o.matrix_world); o.parent = None; o.matrix_world = Matrix()
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in ms]; o = bpy.context.view_layer.objects.active = ms[0]
     if len(ms) > 1: bpy.ops.object.join()
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.remove_doubles(threshold=max(o.dimensions) * 2e-5); bpy.ops.object.mode_set(mode='OBJECT')          # a scan split along its texture islands tears when it is thinned
     t = sum(len(p.vertices) - 2 for p in o.data.polygons)
     if t > tris: m = o.modifiers.new('d', 'DECIMATE'); m.ratio = tris / t; bpy.ops.object.modifier_apply(modifier='d')
     for u in list(o.data.uv_layers)[1:]: o.data.uv_layers.remove(u)

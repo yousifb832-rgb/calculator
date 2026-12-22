@@ -12,7 +12,7 @@ static func points() -> ImageTexture:                                           
 	for k in ['robe', 'hands', 'head', 'hair']:
 		if not ms.has(k): continue
 		var v: PackedVector3Array = ms[k].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]; var n: PackedVector3Array = ms[k].surface_get_arrays(0)[Mesh.ARRAY_NORMAL]; var step := maxi(v.size() / 24000, 1)
-		for i in range(0, v.size(), step): var x := int(W / 2. + v[i].x * W * .92); var y := int(H - 24 - v[i].y * W * .92); var e := pow(1. - absf(n[i].z), 1.4) + .10; if x >= 0 and x < W and y >= 0 and y < H: a[y * W + x] += e * R.randf_range(.3, 1.)
+		for i in range(0, v.size(), step): var x := int(W / 2. + v[i].x * W * .92); var y := int(H - 24 - v[i].y * W * .92); var e := pow(1. - absf(n[i].z), 1.4) + .24; if x > 0 and x < W - 1 and y > 0 and y < H - 1: e *= R.randf_range(.4, 1.5); a[y * W + x] += e; a[y * W + x + 1] += e * .45; a[(y + 1) * W + x] += e * .45
 	var im := Image.create(W, H, false, Image.FORMAT_RGBA8)
 	for y in H:
 		for x in W: var q := a[y * W + x]; if q > 0.: var k := 1. - exp(-q * 1.1); im.set_pixel(x, y, Color(.42 + .5 * k * k, .72 + .2 * k, .82, k * .85))
@@ -20,7 +20,7 @@ static func points() -> ImageTexture:                                           
 func show_it() -> void:
 	if pic == null: pic = points()
 	open_ = true; visible = true; hot = ''; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; get_tree().paused = true; _write(); A.play('page', -8.)
-func hide_it() -> void: open_ = false; visible = false; get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; closed.emit()
+func hide_it() -> void: G.shut_f = Engine.get_process_frames(); open_ = false; visible = false; get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; closed.emit()
 func _at(n: Vector2) -> Vector2: var h := c.size.y * .74; return Vector2(c.size.x * .5 + n.x * h, c.size.y * .86 - n.y * h * .905)
 func _process(d: float) -> void:
 	if not visible: return
@@ -47,9 +47,9 @@ func _write() -> void:
 	for k in ['talisman', 'bell', 'cicada', 'mirror', 'sword']:
 		if G.has(k) > 0: s += '%s%s. %s\n' % [L.t('i_' + k), ' ×%d' % G.has(k) if k == 'talisman' else '', L.t('x_' + k)]
 	if G.S.pill > 0: s += '%s ×%d. %s\n' % [L.t('i_pill'), G.S.pill, L.t('x_pill')]
-	s += '\n%s: %d / 9' % [L.t('slips'), G.S.slips.size()]; side.text = s; side.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if L.rtl() else HORIZONTAL_ALIGNMENT_LEFT; side.size = Vector2(minf(c.size.x * .29, 560.), 10); side.position = Vector2(c.size.x - side.size.x - 70. if L.rtl() else 70., 170.)
+	s += '\n%s: %d / 9' % [L.t('slips'), G.S.slips.size()]; side.text = s; side.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; side.size = Vector2(minf(c.size.x * .26, 500.), 10); side.position = Vector2(c.size.x - side.size.x - 70. if L.rtl() else 70., 170.)
 func _paint() -> void:
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(.010, .007, .008, .965)); var h := c.size.y * .74; var w := h * 720. / 760.; c.draw_texture_rect(pic, Rect2(c.size.x / 2 - w / 2, c.size.y * .86 - h, w, h), false, Color(1, 1, 1, .75 + .08 * sin(t * 1.3)))
+	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(.010, .007, .008, .965)); var h := c.size.y * .74; var w := h * 720. / 760.; c.draw_texture_rect(pic, Rect2(c.size.x / 2 - w / 2, c.size.y * .86 - h, w, h), false, Color(1, 1, 1, .90 + .10 * sin(t * 1.3)))
 	var dan := _at(Vector2(0, .22)); var f := Look.body(); var rb: int = G.S.breath
 	for i in 26: c.draw_circle(dan, 4. + i * (1.1 + rb * .32), Color(Look.CHI.lerp(Look.GOLD, minf(rb / 8., 1.)), .035))
 	for i in 9: var a := -PI / 2 + TAU * i / 9.; c.draw_circle(dan + Vector2(cos(a), sin(a) * .42) * 74., 4.2 if i < rb else 2., Color(Look.GOLD, .95) if i < rb else Color(Look.BONE, .25))

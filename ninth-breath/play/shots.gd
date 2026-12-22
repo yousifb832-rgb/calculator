@@ -26,20 +26,20 @@ func _go(n: String) -> void:
 		'shut', 'sit': if f == 'shut': P.want_shut = true; P.shut = 1.; await wait(3); M.fx.wave(P.position, Look.CHI, 20.)
 		'storm': M.storm = .9; M.W.sky.set_shader_parameter('storm', .9); M.bolt_t = 0.; await wait(3); M._strike(Vector3(1.8, Ascent.floor_at(91.), 91.))
 		'crowd': M.storm = .9; M.W.sky.set_shader_parameter('storm', .9); M.crowd_i = 40.; await wait(2); M._strike(Vector3(-2.6, Ascent.floor_at(96.), 96.))
-		'dawn': M._dawn_v(1.)
+		'dawn': M._dawn(.01); await wait(3); M._dawn_v(1.)
 		'ring': M._sit('lib1'); await wait(2); M.rit.t = 2.6; M.rit.cyc = 3; M.rit.ready_ = true; M.rit.total = 10.; M.rit.good = 9.4; P.shut = 1.
 		'blocks': M._sit('lib2'); await wait(2); M.rit.t = 2.; M.rit.ready_ = true; M.rit.throw(); P.shut = 0.; M.rit.cast = 1.35
 		'grab': M.taken(M.helds[0]); await wait(1); P.pitch = 0.; P.face(P.look_at_p)
-		'lord': M.lord.visit(); M.lord.body.visible = true; M.lord.position = P.position + P.forward() * Vector3(1, 0, 1) * 3.4 + Vector3(0, .35, 0); M.lord.near = 1.; M.fx.cold = 1.
-		'master': M.lord.sit(Vector3(0, .77, -15.6), 0.)
+		'lord': M.lord.visit(); M.lord.body.visible = true; M.lord.position = P.position + P.forward() * Vector3(1, 0, 1) * 3.4 + Vector3(0, .35, 0); M.lord.near = 1.; M.fx.cold = 1.; P.want_shut = true; P.shut = 1.; await wait(4); M.fx.wave(P.position, Look.CHI, 20.); M.lord.on = false; M.lord.position = P.position + P.forward() * Vector3(1, 0, 1) * 2.6 + Vector3(0, .35, 0); M.lord.rotation.y = P.yaw
+		'master': M.lord.sit(Vector3(0, .77, -15.6), 0.); M.W.hall.fires.all(1.)
 	if f == 'sit': P.want_seat = true; P.seated = 1.; M.W.hall.look(P.global_position + Vector3(0, .82, 0), 1., 1.)
 func _ui(n: String) -> void:
 	M.hud.quiet = true
 	match n:
-		'ui_title': M.title()
+		'ui_title': M.body.hide_it(); M.title()
 		'ui_lang': M.menu.page = 'lang'; M.title(); await wait(2); M._first()
 		'ui_warn': M.menu.read(L.t('title'), L.t('warn'), .8)
-		'ui_set': M.menu.settings(func(): pass, .55)
+		'ui_set': M.body.hide_it(); M.menu.settings(func(): pass, .55)
 		'ui_slip': M.menu.read(L.t('got_slip', 3), L.t('n3'), .86)
 		'ui_end': M.menu.read(L.t('end3'), L.t('e_true'), 1., 38)
 		'ui_stats': M.menu.read(L.t('title'), L.t('end_stats', ['93', '7', '9']) + '\n\n' + L.t('credits'), 1., 32)

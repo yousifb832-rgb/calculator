@@ -1,0 +1,47 @@
+النَّفَس التاسع   |   The Ninth Breath   |   Dokuzuncu Nefes
+============================================================
+
+العربية
+-------
+1. فكّ الملف المضغوط كلّه في مجلد (لا تشغّل اللعبة من داخل الملف المضغوط).
+2. شغّل "The Ninth Breath.exe".
+3. إذا قال ويندوز "حمى ويندوز جهازك" فهذا لأن اللعبة بلا توقيع رقمي مدفوع: اضغط "مزيد من المعلومات" ثم "تشغيل على أي حال".
+العب بسمّاعة وفي الظلام.
+
+  W A S D  المشي         Shift  الركض
+  Space    احبس نَفَسك (الموتى لا يرون، لكنهم يسمعون)
+  Q        أغمض عينيك (ترى الأرواح والخيط الأحمر)
+  E        استعمل        F  ارمِ تعويذة        R  اقرع الجرس
+  Tab      جسدك وقدراتك  Esc  توقّف وإعدادات
+
+الحفظ تلقائي. إذا كانت اللعبة بطيئة فأنزل جودة الرسوم من الإعدادات.
+
+English
+-------
+1. Unpack the whole zip into a folder (do not start the game from inside the zip).
+2. Start "The Ninth Breath.exe".
+3. If Windows says "Windows protected your PC", that is because the game has no paid signature: press "More info", then "Run anyway".
+Play with headphones, in the dark.
+
+  W A S D  walk          Shift  run
+  Space    hold your breath (the dead cannot see, but they hear)
+  Q        close your eyes (you see spirits, and the red thread)
+  E        use           F  throw a talisman   R  ring the bell
+  Tab      your body and gifts                 Esc  pause and settings
+
+The game saves by itself. If it runs slowly, lower the graphics quality in the settings.
+
+Türkçe
+------
+1. Zip dosyasının tamamını bir klasöre çıkar (oyunu zip'in içinden başlatma).
+2. "The Ninth Breath.exe" dosyasını çalıştır.
+3. Windows "Windows bilgisayarınızı korudu" derse, bunun nedeni oyunun ücretli bir imzası olmamasıdır: "Ek bilgi"ye, sonra "Yine de çalıştır"a bas.
+Kulaklıkla, karanlıkta oyna.
+
+  W A S D  yürü          Shift  koş
+  Boşluk   nefesini tut (ölüler görmez ama duyar)
+  Q        gözlerini kapat (ruhları ve kırmızı ipi görürsün)
+  E        kullan        F  tılsım at          R  çanı çal
+  Tab      bedenin ve yeteneklerin             Esc  durdur ve ayarlar
+
+Oyun kendiliğinden kaydeder. Yavaş çalışırsa ayarlardan görüntü kalitesini düşür.

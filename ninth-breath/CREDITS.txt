@@ -1,0 +1,46 @@
+THE NINTH BREATH
+Story, code, figures, places and pictures made by Claude.
+
+ENGINE
+  Godot Engine 4.8, MIT licence. Copyright (c) 2014-present Godot Engine contributors.
+  Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur. The full texts are in GODOT-LICENSES.txt.
+
+MODELS
+  Stone lion: this work is based on "Chinese Guardian Lion Statue- RealityScan"
+    (https://sketchfab.com/3d-models/chinese-guardian-lion-statue-realityscan-8abc615ebd814a069b993f850e7f2331)
+    by Florida Public Archaeology Network (https://sketchfab.com/fpan)
+    licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Changed: fewer triangles, new size.
+  Hanging bell: "1992.118 Bronze Ritual Bell", Cleveland Museum of Art, CC0.
+    https://sketchfab.com/3d-models/1992118-bronze-ritual-bell-b487349bf0ff4690adebb301edeaa179
+  Incense burner: "Lidded incense burner (xianglu)", The Smithsonian Institution, CC0.
+    https://sketchfab.com/3d-models/lidded-incense-burner-xianglu-6469bce920fc45abbb065eb6915d7ce4
+  Bodies start from the Human Base Meshes of the Blender Studio, CC0. https://www.blender.org/download/demo-files/
+  From Poly Haven (https://polyhaven.com), CC0:
+  dead_tree_trunk_02, root_cluster_01, boulder_01, wooden_candlestick
+  dry_branches_medium_01, tree_stump_01, chinese_tea_table, namaqualand_cliff_02
+  chinese_screen_panels, chinese_stool
+
+TEXTURES
+  From Poly Haven (https://polyhaven.com), CC0:
+  dark_wooden_planks, wood_peeling_paint_weathered, monastery_stone_floor, plastered_wall_04
+  red_plaster_weathered, rock_wall_08, mossy_cobblestone, rough_linen
+  green_metal_rust, grey_roof_tiles_02, chinese_cedar_bark, rock_boulder_dry
+  weathered_planks, cliff_side, winter_leaves, wood_table_worn
+
+FONTS
+  Aref Ruqaa and Markazi Text, SIL Open Font License 1.1 (texts beside the fonts in the source).
+
+SOUND
+  Voices, music and some sound effects were generated with ElevenLabs (https://elevenlabs.io).
+  Recordings from Freesound, all CC0. Each one is at https://freesound.org/s/<number>/
+  10428, 19291, 38244, 65619, 65620, 106127, 121800, 131348, 134025
+  144159, 146769, 151231, 151919, 156414, 157280, 163164, 167913, 167917
+  169931, 181774, 188767, 193811, 193812, 193816, 197179, 197778, 197779
+  207168, 207779, 208103, 216878, 217656, 234044, 242867, 273979, 316797
+  326302, 326304, 326460, 334218, 334219, 341652, 341908, 343164, 355052
+  370877, 377552, 377998, 388676, 389440, 390203, 392883, 397352, 398448
+  401621, 406647, 438560, 445633, 447922, 449127, 462665, 479571, 502507
+  504626, 505113, 506659, 506661, 506662, 506663, 506664, 506665, 521590
+  524306, 534023, 536803, 558967, 615440, 668647, 673424, 717167, 803296
+  813328, 813622, 816019, 840628, 850566
+  The remaining sounds are calculated by the game's own scripts.

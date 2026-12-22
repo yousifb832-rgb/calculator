@@ -17,6 +17,7 @@ func _ready() -> void:
 	for i in 6: var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 1.45; c.bottom_radius = 1.45; c.height = .012; m.mesh = c; m.material_override = _mark_mat(); m.visible = false; m.cast_shadow = 0; W.ascent.add_child(m); marks.append({n = m, t = -1.})
 	apply_quality(); print('BUILT ', Time.get_ticks_msec())
 	var a := OS.get_cmdline_user_args()
+	if '--keys' in a: add_child(load('res://tools/keys.gd').new())
 	if '--shot' in a: add_child(load('res://play/shots.gd').new()); return
 	if G.bot: var b: Node = load('res://tools/probe.gd' if 'probe' in a else 'res://play/bot.gd').new(); b.set('M', self); add_child(b); return
 	title()
@@ -282,6 +283,7 @@ func _card(k: String, txt: String) -> void:
 
 # ================================================================ every frame
 func _hit(a: String) -> bool:
+	if Engine.get_process_frames() - G.shut_f < 3: return false                              # the key that closed a page must not open it again
 	if G.bot: return P.bot.get('hit_' + a, false)
 	return Input.is_action_just_pressed(a)
 func _process(d: float) -> void:
@@ -300,7 +302,7 @@ func _process(d: float) -> void:
 		if _hit('bell'): _soul_bell()
 		if _hit('body') and not G.bot: body.show_it()
 	if _hit('eyes') and not P.frozen and rit.cast < 0.: P.toggle_eyes()
-	if _hit('pause') and not G.bot and not busy: _pause()
+	if _hit('pause') and not G.bot and not menu.visible and ending == '': _pause()
 	_storm(d); _haunt(d); poll -= d
 	if poll <= 0.: poll = .3; _places()
 	if fx.th_t < .05: fx.goal = goal()
@@ -310,7 +312,7 @@ func _title_tick(d: float) -> void:
 	if idle > 45. and fmod(idle, 9.) < d: W.hall.look(P.cam.global_position, .6, 1. if idle > 70. else 0., .3); A.play('necks', -22.)
 func _pause() -> void:
 	get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; menu.page = 'pause'; menu.clear(.72); menu.text(L.t('title'), 76, Look.BONE, Look.head_font()); menu.gap(26); menu.item(L.t('resume'), _resume); menu.item(L.t('sets'), func(): menu.settings(_pause)); menu.item(L.t('tomenu'), func(): G.save(); get_tree().paused = false; get_tree().reload_current_scene()); menu.back_fn = _resume; menu.on_move = Callable()
-func _resume() -> void: menu.close(); get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; hud._relang()
+func _resume() -> void: G.shut_f = Engine.get_process_frames(); menu.close(); get_tree().paused = false; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; hud._relang()
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_WM_CLOSE_REQUEST and G.S.started: G.save()
 	if w == NOTIFICATION_APPLICATION_FOCUS_OUT and mode == 'play' and not get_tree().paused and not busy and not G.bot and P and not P.frozen and OS.get_cmdline_user_args().is_empty(): _pause()
