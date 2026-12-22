@@ -301,7 +301,7 @@ details ul{padding-inline-start:18px}a{color:var(--gold)}
     <p id="tline">بدأتَ غباراً. السماء تفضّل أن تبقى كذلك.</p>
     <form id="tform">
       <div id="tname"><label for="pname">بماذا تناديك السماء حين تغضب؟</label><input id="pname" maxlength="18" autocomplete="off" spellcheck="false"></div>
-      <button class="go" type="submit" id="tgo">ابدأ الصقل</button>
+      <button class="go" type="button" id="tgo">ابدأ الصقل</button>
     </form>
     <p class="fine" id="tfine"></p>
   </div>
@@ -4285,8 +4285,7 @@ function boot(hot) {
   $("tfine").textContent = scene ? "تُحفظ اللعبة تلقائياً في هذا المتصفّح. الصوت أجمل مع سمّاعة." : "جهازك لا يدعم WebGL2، فستلعب بلا مؤثرات التشي. كل شيء آخر يعمل.";
   ui.hud();
   ui.tab("chi");
-  $("tform").addEventListener("submit", (e) => {
-    e.preventDefault();
+  const start = () => {
     if (G.on) return;
     const S = G.S;
     if (!s) S.name = ($("pname").value.trim().replace(/[<>&"]/g, "") || $("pname").placeholder).slice(0, 18);
@@ -4306,6 +4305,14 @@ function boot(hot) {
     ui.hud();
     ui.render(true);
     save();
+  };
+  $("tform").addEventListener("submit", (e) => e.preventDefault());
+  $("tgo").addEventListener("click", start);
+  $("pname").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      start();
+    }
   });
   $("tgo").focus();
   window.claude?.hot?.snapshot?.(() => ({ dust: JSON.parse(JSON.stringify(G.S)) }));

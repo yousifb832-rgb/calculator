@@ -381,14 +381,17 @@ function boot(hot) {
   else $('pname').placeholder = pick(NAMES);
   $('tfine').textContent = scene ? 'تُحفظ اللعبة تلقائياً في هذا المتصفّح. الصوت أجمل مع سمّاعة.' : 'جهازك لا يدعم WebGL2، فستلعب بلا مؤثرات التشي. كل شيء آخر يعمل.';
   ui.hud(); ui.tab('chi');
-  $('tform').addEventListener('submit', e => {
-    e.preventDefault(); if (G.on) return;
+  const start = () => { // a click, not a form: some frames refuse to submit forms
+    if (G.on) return;
     const S = G.S; if (!s) S.name = ($('pname').value.trim().replace(/[<>&"]/g, '') || $('pname').placeholder).slice(0, 18);
     G.on = true; $('title').classList.add('gone'); $('app').inert = false; $('app').classList.add('in'); document.activeElement?.blur(); setTimeout(() => $('app').classList.remove('intro', 'in'), 1350); sound(); audio.realm();
     const gone = s && s.last ? (Date.now() - s.last) / 1000 : 0; if (gone > 60) after(1.2, () => returned(gone, true)); else if (gone > 0) E.away(S, gone);
     if (!s) after(1.6, () => once('hello')); if (S.pending) after(1.8, () => ui.toast('المحنة ما زالت تنتظرك'));
     ui.hud(); ui.render(true); save();
-  });
+  };
+  $('tform').addEventListener('submit', e => e.preventDefault());
+  $('tgo').addEventListener('click', start);
+  $('pname').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); start(); } });
   $('tgo').focus();
   window.claude?.hot?.snapshot?.(() => ({ dust: JSON.parse(JSON.stringify(G.S)) }));
 }

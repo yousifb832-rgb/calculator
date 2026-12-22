@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "src/main.js": {
-    "mtime": 1797903231.9653814,
-    "seen": 1797903233.417032,
-    "ast_hash": "071025c410486679122d8f7dcb770d8e",
+    "mtime": 1797903308.6473422,
+    "seen": 1797903310.1419234,
+    "ast_hash": "d68d75fa1931990998d7d4af8cbc2644",
     "semantic_hash": ""
   },
   "src/overlay.js": {
@@ -90,9 +90,9 @@
     "semantic_hash": ""
   },
   "src/index.html": {
-    "mtime": 1797902898.9038641,
-    "seen": 1797903138.7834654,
-    "ast_hash": "cafe78f9e19c63586dbad0d7e9223b38",
+    "mtime": 1797903308.6466463,
+    "seen": 1797903310.1419415,
+    "ast_hash": "d601ca5ec25d580bb888b94823ca1352",
     "semantic_hash": ""
   }
 }
