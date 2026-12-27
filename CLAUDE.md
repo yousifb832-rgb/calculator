@@ -17,6 +17,7 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
 - Cinematic websites: scroll-driven, interactive 3D, giant bold type with 3D objects over it, real facts and data, and sound. Built so far: `one-light-day/` (a light signal leaving Earth) and `life-support/` (eight medical machines).
 - `immortal-dust/` (غبار خالد, December 2026) is the first game: an Arabic cultivation RPG in manhua style. The owner asked for it as a test of Claude's own taste.
 - `ninth-breath/` (النَّفَس التاسع, December 2026) is the second game: a first-person 3D horror game about cultivation, a real Windows program made with Godot, in Arabic, English and Turkish (text and voices). The owner asked for something scary, downloadable, not on the web, with full freedom.
+- `odd-prix/` (The Odd Prix, 27 December 2026) is the first film: a 56-second 3D race between a toilet, a rubber duck monster truck, a spider-legged grand piano, a jet shopping trolley, a flying saucer and a garden gnome on a robot vacuum (the gnome wins). The owner asked for funny, not sloppy, like a real cinema camera shot it, and left the rest to Claude.
 - For Life Support the owner gave full permission on design choices and liked the result. They like Claude to pick the idea and the look.
 - So far each finished site went live by updating `main`, and the owner wanted the github.io link. Each was also published as a claude.ai artifact.
 - The owner writes in English or Arabic; reply in the language of their message.
@@ -32,6 +33,10 @@ This repo holds small websites that GitHub Pages serves from `main` at https://y
   - Pictures: `-- --shot <folder> <ar|en|tr> <names>` (names are in `play/shots.gd`). Without a graphics card, run it under `xvfb-run` with lavapipe.
   - Ubuntu's Wine 9 can't start Godot 4.8 programs. Wine 11 from winehq.org runs them, pictures included.
   - Credits are in `CREDITS.txt`; the stone lion is CC BY, so its credit must stay. graphify can't read GDScript, so this folder has no saved graph.
+- `odd-prix/` is a finished video (`odd-prix.mp4`, 1920x804, 24 fps), not a site. `src/` holds the Python that made it: Blender Cycles as a module (`bpy` 5.3.1) for the pictures, own physics in `sims.py`, compute-shader particles in `particles.py`, and `post.py` for spray, dust, grading and lens effects. `sound/` has the voice, music and effects as separate tracks.
+  - To rebuild it: the scripts expect to live in `/home/user/wgp` with a Python environment there. The 3D models, textures, raw sounds and the rendered frames were not saved in the repo; `CREDITS.md` has the model links. Then `all.sh` renders and grades every shot and picks up where it stopped, and `cutfilm.py out.mp4` cuts the film with captions, credits and sound.
+  - On the cloud machine (4 processor cores, no graphics card) a frame takes 6 to 20 seconds, so the full film is about four hours. Never run two renders at once. A background job stops after two hours, so start `all.sh` again.
+  - `CREDITS.md` and the end credits must stay: ten of the models are CC BY.
 - GitHub Pages updates about a minute after `main` changes.
 - The cloud environment has API keys saved as network secrets for api.sketchfab.com (3D models), freesound.org (sounds) and router.huggingface.co (AI models).
 
