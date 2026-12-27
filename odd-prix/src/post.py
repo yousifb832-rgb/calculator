@@ -2,6 +2,15 @@
 import numpy as np,cv2,pickle,os,sys,math,OpenEXR,moderngl,time
 import particles as PT
 ROOT='/home/user/wgp/';OW,OH=1920,804
+MR={'s13':1.6}   # mist edge softness (px): sharp telephoto shots need a crisp edge, fast pans a soft one
+def presence(rgb,zz,zf):
+    """0..1 how solid a thin thing really is: a wire or a strut differs from the background behind it, a leg smeared by motion blur hardly does"""
+    h,w=zz.shape;p=np.ones((h,w),'f4');Y,X=np.nonzero(zf>zz*1.04+.15)
+    if len(Y)==0:return p
+    F=zf[Y,X];W=np.zeros(len(Y),'f4');A=np.zeros((len(Y),3),'f4')
+    for q in range(60):
+        a=2.39996*q;r_=13.*np.sqrt((q+.5)/60.);y=np.clip(Y+int(round(r_*np.sin(a))),0,h-1);x=np.clip(X+int(round(r_*np.cos(a))),0,w-1);v=(zz[y,x]>.85*F).astype('f4');W+=v;A+=np.minimum(rgb[y,x],8.)*v[:,None]
+    B=A/np.maximum(W,1.)[:,None];c=np.minimum(rgb[Y,X],8.);d=(np.abs(c-B)/(np.maximum(c,B)+.02)).max(1);t=np.clip((d-.12)/.40,0,1);t=t*t*(3-2*t);t[W<2]=1.;p[Y,X]=t;return cv2.GaussianBlur(cv2.medianBlur(p,3),(0,0),.8)
 def fixz(z):
     """about a third of the depth samples come back as ~0; rebuild those from the median of their good 5x5 neighbours"""
     y,x=np.nonzero(~(z>.15))
@@ -38,10 +47,10 @@ void main(){uint id=ord[gl_InstanceID];P o=q[id];int ty=int(o.a.y+.5);float age=
  C=vec4(float(ty),u,al,p.z);}
 '''
 FS='''#version 430
-uniform sampler2D puff,zb,wetm,zf;uniform vec3 sunV,sunC,amb,ambd,fl;uniform float mir,expl;uniform vec2 res;in vec2 uv;flat in vec4 C;flat in vec3 D;in float vz;flat in float bok;out vec4 o;
+uniform sampler2D puff,zb,wetm,zf;uniform vec3 sunV,sunC,amb,ambd,fl;uniform float mir,expl,mr;uniform vec2 res;in vec2 uv;flat in vec4 C;flat in vec3 D;in float vz;flat in float bok;out vec4 o;
 float ph(float c,float g){return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.25;}
 void main(){vec2 s=gl_FragCoord.xy/res;float zs=texture(zb,s).r;int ty=int(C.x+.5);bool sf=(ty==1||ty==4||ty==3||ty==6);float soft=sf?(ty==3?.25:1.1):.22;float k=1.;
- if(mir>.5){k=texture(wetm,s).r*(sf?.30:.35);if(k<.01)discard;}else{if(ty==3)k=clamp((zs-vz)/soft,0.,1.);else if(sf){k=0.;for(int q=0;q<14;q++){float an=2.39996*float(q);float rr=9.*sqrt((float(q)+.5)/14.);k+=clamp((texture(zf,(gl_FragCoord.xy+vec2(cos(an),sin(an))*rr)/res).r-vz)/soft,0.,1.);}k/=14.;}else{k=0.;for(int q=0;q<8;q++){float an=2.39996*float(q);float rr=.7+2.9*sqrt(float(q)/8.);k+=clamp((texture(zb,(gl_FragCoord.xy+vec2(cos(an),sin(an))*rr)/res).r-vz)/soft+.5,0.,1.);}k/=8.;}if(k<=0.)discard;}
+ if(mir>.5){k=texture(wetm,s).r*(sf?.30:.35);if(k<.01)discard;}else{if(ty==3)k=clamp((zs-vz)/soft,0.,1.);else if(sf){k=0.;vec2 f0=texture(zf,s).rg;float R0=(f0.r>zs*1.04+.15)?mix(mr,min(mr,1.),f0.g):mr;for(int q=0;q<14;q++){float an=2.39996*float(q);float rr=R0*sqrt((float(q)+.5)/14.);vec2 sp=(gl_FragCoord.xy+vec2(cos(an),sin(an))*rr)/res;vec2 f=texture(zf,sp).rg;k+=mix(clamp((f.r-vz)/soft,0.,1.),clamp((texture(zb,sp).r-vz)/soft,0.,1.),f.g);}k/=14.;}else{k=0.;for(int q=0;q<8;q++){float an=2.39996*float(q);float rr=.7+2.9*sqrt(float(q)/8.);k+=clamp((texture(zb,(gl_FragCoord.xy+vec2(cos(an),sin(an))*rr)/res).r-vz)/soft+.5,0.,1.);}k/=8.;}if(k<=0.)discard;}
  if(sf){float id=floor(D.z*15.99);vec2 q=(vec2(mod(id,4.),floor(id/4.))+uv*.5*.985+.5)/4.;vec4 t=texture(puff,q);float a=t.a*C.z*k;if(a<.002)discard;
   vec3 n=t.rgb*2.-1.;n.xy=mat2(D.x,D.y,-D.y,D.x)*n.xy;vec3 c;
   if(ty==3){float h=1.-C.y;vec3 f=mix(vec3(1.,.16,.02),mix(vec3(1.,.55,.16),vec3(.45,.65,1.),smoothstep(.78,1.,h)),smoothstep(.2,.8,h));o=vec4(f*a*9.*h,0.);return;}
@@ -54,19 +63,19 @@ void main(){vec2 s=gl_FragCoord.xy/res;float zs=texture(zb,s).r;int ty=int(C.x+.
 '''
 class Comp:
     def __init__(s,w,h):
-        c=s.c=PT.ctx();s.w,s.h=w,h;s.pr=c.program(vertex_shader=VS,fragment_shader=FS);s.tex=c.texture((w,h),4,dtype='f4');s.fbo=c.framebuffer([s.tex]);s.z=c.texture((w,h),1,dtype='f4');s.wt=c.texture((w,h),1,dtype='f4');s.zf=c.texture((w,h),1,dtype='f4');s.zf.filter=(moderngl.LINEAR,)*2;A=atlas();s.pf=c.texture((A.shape[1],A.shape[0]),4,A.astype('f4').tobytes(),dtype='f4');s.pf.filter=(moderngl.LINEAR,moderngl.LINEAR);s.z.filter=(moderngl.LINEAR,)*2;s.vao=c.vertex_array(s.pr,[]);s.ob=c.buffer(reserve=4*600000,dynamic=True)
+        c=s.c=PT.ctx();s.w,s.h=w,h;s.pr=c.program(vertex_shader=VS,fragment_shader=FS);s.tex=c.texture((w,h),4,dtype='f4');s.fbo=c.framebuffer([s.tex]);s.z=c.texture((w,h),1,dtype='f4');s.wt=c.texture((w,h),1,dtype='f4');s.zf=c.texture((w,h),2,dtype='f4');s.zf.filter=(moderngl.LINEAR,)*2;A=atlas();s.pf=c.texture((A.shape[1],A.shape[0]),4,A.astype('f4').tobytes(),dtype='f4');s.pf.filter=(moderngl.LINEAR,moderngl.LINEAR);s.z.filter=(moderngl.LINEAR,)*2;s.vao=c.vertex_array(s.pr,[]);s.ob=c.buffer(reserve=4*600000,dynamic=True)
     def u(s,**k):
         for a,b in k.items():
             if a in s.pr:s.pr[a].value=b if not isinstance(b,np.ndarray) else tuple(b.ravel().tolist())
     def draw(s,sim,rgb,z,wet,cam,i,m,amb,ambd,sunc,fl,shut,mirror=True):
         """cam: meta camera; i: record index of this frame"""
-        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=fixz(np.minimum(z,3e3).astype("f4"));zz=cv2.medianBlur(cv2.medianBlur(cv2.medianBlur(zz,5),5),5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());zf=cv2.morphologyEx(zz,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(21,21)));s.zf.write(np.ascontiguousarray(zf[::-1]).tobytes());  # zf: thin fast things (blurred legs, wires) no longer punch holes in mist
+        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=fixz(np.minimum(z,3e3).astype("f4"));zz=cv2.medianBlur(cv2.medianBlur(cv2.medianBlur(zz,5),5),5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());zf=cv2.morphologyEx(zz,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(21,21)));s.zf.write(np.dstack([zf,presence(rgb,zz,zf)])[::-1].astype('f4').tobytes());  # zf: thin fast things (blurred legs, wires) no longer punch holes in mist
         s.wt.write(np.ascontiguousarray(wet[::-1]).astype('f4').tobytes());s.fbo.use();c.enable(moderngl.BLEND)
         K=cam['M'];j=lambda q:K[int(np.clip(q,0,len(K)-1))];mid=j(i)
         def interp(q): # camera at fractional record
             a=int(np.floor(q));f=q-a;A,B=j(a),j(a+1);X=A*(1-f)+B*f;U,_,Vt=np.linalg.svd(X[:3,:3]);X=X.copy();X[:3,:3]=U@Vt;return np.linalg.inv(X)
         V=[interp(i-.5),np.linalg.inv(mid),interp(i+.5)];le=cam['lens'][min(i,len(cam['lens'])-1)];fx=le/18.;asp=w/h;F=(fx,fx*asp);fo=cam['focus'][min(i,len(cam['focus'])-1)];coc=(le/1000/cam['fstop']/2)*F[1]*1.0
-        sv=mid[:3,:3].T@np.array(m['sun']);s.u(V0=V[0].T,V1=V[1].T,V2=V[2].T,F=F,asp=asp,shut=shut,foc=float(fo),coc=float(coc),ratio=1.,pxh=2./h,sunV=tuple(sv),sunC=tuple(sunc),amb=tuple(amb),ambd=tuple(ambd),fl=tuple(fl),res=(w,h));s.pf.use(0);s.z.use(1);s.wt.use(2);s.zf.use(3);s.u(puff=0,zb=1,wetm=2,zf=3)
+        sv=mid[:3,:3].T@np.array(m['sun']);s.u(V0=V[0].T,V1=V[1].T,V2=V[2].T,F=F,asp=asp,shut=shut,foc=float(fo),coc=float(coc),ratio=1.,pxh=2./h,sunV=tuple(sv),sunC=tuple(sunc),amb=tuple(amb),ambd=tuple(ambd),fl=tuple(fl),res=(w,h));s.pf.use(0);s.z.use(1);s.wt.use(2);s.zf.use(3);s.u(puff=0,zb=1,wetm=2,zf=3,mr=float(s.mr))
         n=0
         for S in sim:
             d=np.frombuffer(S.buf.read(),'f4').reshape(-1,12);al=(d[:,8]>0)&(d[:,3]<d[:,7]);ty=np.rint(d[:,9]).astype(int);Vm=V[1];zc=-(d[:,:3]@Vm[2,:3]+Vm[2,3]);al&=zc>.1;S.buf.bind_to_storage_buffer(0);s.ob.bind_to_storage_buffer(2)
@@ -147,7 +156,7 @@ def shot(name,frames=None,out=None,grade=True,sub=2,preview=None):
             if fog:Fg.step(dt*sub,fe,wind=(.4,.2,0))
         if i%RT==0 and (i//RT+1) in fr:
             f=i//RT+1;p=ROOT+f'out/{name}/f{f:04d}.exr';rgb,z,wet=load(p)
-            if C is None:C=Comp(rgb.shape[1],rgb.shape[0])
+            if C is None:C=Comp(rgb.shape[1],rgb.shape[0]);C.mr=MR.get(name,9.)
             fl=np.array([.55,.72,1.])*float(m['flash'][i])*3.;rgb=tubes(rgb,z,m,i) if name=='s17' else rgb;x,k=C.draw(sims,rgb,z,wet,m['cam'],i,m,AMB,AMBD,SUNC,fl,.5/24*m['ts']);x=window(x,m,i,name);y=finish(x,.55+m['expo'],seed=f*13+7);cv2.imwrite(f'{out}/{f:04d}.png',(y[...,::-1]*255+np.random.default_rng(f).random(y.shape)-.5).clip(0,255).astype('u1'),[cv2.IMWRITE_PNG_COMPRESSION,2])
     print(name,'graded',len(fr),'particles',k,'t',round(time.time()-t0,1),flush=True)
 if __name__=='__main__':shot(sys.argv[1],[int(a) for a in sys.argv[2:]] or None)
