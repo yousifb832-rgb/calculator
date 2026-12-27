@@ -2,6 +2,11 @@
 import numpy as np,cv2,pickle,os,sys,math,OpenEXR,moderngl,time
 import particles as PT
 ROOT='/home/user/wgp/';OW,OH=1920,804
+def fixz(z):
+    """about a third of the depth samples come back as ~0; rebuild those from the median of their good 5x5 neighbours"""
+    y,x=np.nonzero(~(z>.15))
+    if not len(y):return z
+    P=np.pad(np.where(z>.15,z,np.nan).astype('f4'),2,mode='edge');N=np.stack([P[y+2+dy,x+2+dx] for dy in range(-2,3) for dx in range(-2,3)],1);N.sort(1);c=(~np.isnan(N)).sum(1);o=z.copy();o[y,x]=np.where(c>0,N[np.arange(len(y)),np.maximum(c-1,0)//2],3e3);return o
 def load(p):
     n={k:v.pixels for q in OpenEXR.File(p,separate_channels=True).parts for k,v in q.channels.items()};g=lambda s:next(np.asarray(v,'f4') for k,v in n.items() if s in k)
     rgb=np.stack([g('Combined.R'),g('Combined.G'),g('Combined.B')],2);w=g('.wet.') if any('.wet.' in k for k in n) else np.zeros(rgb.shape[:2],'f4');return np.nan_to_num(rgb,posinf=1e3),g('Depth'),w
@@ -43,7 +48,7 @@ void main(){vec2 s=gl_FragCoord.xy/res;float zs=texture(zb,s).r;int ty=int(C.x+.
   c=al*(amb*(.55+.45*n.y)+ambd*.35+sunC*(w*.16+back*.55*(1.-.55*t.a))+fl*.5);o=vec4(c*a,a);return;}
  float d;if(ty==2){d=exp(-dot(uv,uv)*2.6);vec3 h=mix(vec3(1.,.22,.03),vec3(1.,.82,.52),1.-C.y);o=vec4(h*d*C.z*k*30.*(1.-C.y*.7),0.);return;}
  vec2 e=vec2((abs(uv.x)-(1.-D.x))/D.x,uv.y);if(e.x<0.)e.x=0.;float r=length(e);float disc=smoothstep(1.,.82,r)*(.75+.5*smoothstep(.55,.95,r));d=mix(exp(-r*r*2.3),disc,bok);float a=d*C.z*k;if(a<.002)discard;
- if(ty==7){float h=fract(D.z*7.3);vec3 q=clamp(abs(fract(h+vec3(0,.33,.67))*6.-3.)-1.,0.,1.);float fl_=abs(sin(C.y*46.+D.z*40.));vec3 c7=mix(q,vec3(1),.12)*(amb*1.6+sunC*.55*fl_+fl)*(.35+.65*fl_);float a7=step(max(abs(uv.x),abs(uv.y)*(1.+2.5*(1.-fl_))),.9)*min(C.z*1.2,1.)*k;o=vec4(c7*a7,a7);return;}
+ if(ty==7){float h=fract(D.z*7.3);vec3 q=clamp(abs(fract(h+vec3(0,.33,.67))*6.-3.)-1.,0.,1.);float fl_=abs(sin(C.y*46.+D.z*40.));vec3 c7=mix(q,vec3(1),.12)*(amb*1.6+sunC*.55*fl_+fl)*(.35+.65*fl_);float e7=max(abs(uv.x),abs(uv.y)*(1.+2.5*(1.-fl_)));float w7=.05+.55*bok;float a7=(1.-smoothstep(.9-w7,.9,e7))*min(C.z*mix(2.6,1.7,bok),1.)*k;o=vec4(c7*a7,a7);return;}
  float back=ph(max(0.,-sunV.z),.72);vec3 sw=mix(sunC,vec3(dot(sunC,vec3(.4))),.45);vec3 c=amb*1.35+sw*(.10+back*1.05)+fl*.8;if(ty==5){c=(amb+sunC*.2)*vec3(.16,.13,.11);}a*=ty==5?1.:.62;o=vec4(c*a,a*(ty==5?.95:.45));}
 '''
 class Comp:
@@ -54,7 +59,7 @@ class Comp:
             if a in s.pr:s.pr[a].value=b if not isinstance(b,np.ndarray) else tuple(b.ravel().tolist())
     def draw(s,sim,rgb,z,wet,cam,i,m,amb,ambd,sunc,fl,shut,mirror=True):
         """cam: meta camera; i: record index of this frame"""
-        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=np.minimum(z,3e3).astype('f4');zz=cv2.medianBlur(zz,5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());s.wt.write(np.ascontiguousarray(wet[::-1]).astype('f4').tobytes());s.fbo.use();c.enable(moderngl.BLEND)
+        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=cv2.medianBlur(fixz(np.minimum(z,3e3).astype('f4')),5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());s.wt.write(np.ascontiguousarray(wet[::-1]).astype('f4').tobytes());s.fbo.use();c.enable(moderngl.BLEND)
         K=cam['M'];j=lambda q:K[int(np.clip(q,0,len(K)-1))];mid=j(i)
         def interp(q): # camera at fractional record
             a=int(np.floor(q));f=q-a;A,B=j(a),j(a+1);X=A*(1-f)+B*f;U,_,Vt=np.linalg.svd(X[:3,:3]);X=X.copy();X[:3,:3]=U@Vt;return np.linalg.inv(X)
@@ -104,11 +109,19 @@ def finish(x,expo=0.,seed=0,vig=.30,sat=1.05,grain=.0095,ca=.0012,sharpen=.35,ga
     g=np.random.default_rng(seed);n=g.normal(size=(h,w)).astype('f4');n=cv2.GaussianBlur(n,(0,0),.7);n/=n.std();n3=n[...,None]*.8+.35*cv2.GaussianBlur(g.normal(size=(h,w,3)).astype('f4'),(0,0),.8)*1.6;y=y+n3*grain*(.35+1.2*(l*(1-l)*2.2))
     return np.clip(y,0,1)
 AMB=np.array([.17,.20,.26]);AMBD=np.array([.16,.12,.10]);SUNC=np.array([5.2,2.65,1.05])*.62
+PRE={'s02','s08','s09','s10','s11','s12','s13','s14'}
 def shot(name,frames=None,out=None,grade=True,sub=2,preview=None):
     m=pickle.load(open(ROOT+f'out/{name}/meta.pkl','rb'));RT=m['rate'];n=m['n'];S=PT.Sim(420000,seed=3);sims=[S];fog=m.get('fog');out=out or ROOT+f'out/{name}/g';os.makedirs(out,exist_ok=True);C=None;dt=m['ts']/24/RT/sub;em=m['em'];fr=set(frames or range(1,n+1));last=max(fr)
     if fog:
         Fg=PT.Sim(9000,seed=9);sims=[Fg,S];fe=[dict(p0=(fog['x0'],y,fog['z']),p1=(fog['x1'],y,fog['z']),v=fog['v'],spread=.35,life=fog['life'],size=fog['size'],type=4,rate=fog['rate'],jit=1.2,var=.6,szvar=.5) for y in np.linspace(fog['y0'],fog['y1'],8)]
         for k in range(70):Fg.step(.05,fe,wind=(.4,.2,0))
+    if name in PRE and len(em)>3 and len(em[1])==len(em[3])>0:  # the race did not start at the cut: run the emitters backwards along their path first
+        E1=[e for e in em[1] if e['type']!=2];V_=[(np.array(g.get('p1',g['p0']),float)-np.array(e.get('p1',e['p0']),float))/2 for e,g in zip(em[1],em[3]) if e['type']!=2]
+        for q in range(int(1.4/(dt*sub)),0,-1):
+            L=[]
+            for e,v in zip(E1,V_):
+                d=dict(e);p0=np.array(e['p0'],float)-v*q;p1=np.array(e.get('p1',e['p0']),float)-v*q;p0[2]=max(p0[2],.03);p1[2]=max(p1[2],.03);d['p0'],d['p1']=p0,p1;L.append(d)
+            S.step(dt*sub,L,wind=m['wind'])
     t0=time.time()
     for i in range(0,(last-1)*RT+1):
         if i:

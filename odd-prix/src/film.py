@@ -225,7 +225,7 @@ def aov():
     vl=S().view_layers[0];vl.use_pass_z=True
     a=vl.aovs.add();a.name='wet';a.type='VALUE'
 def settings(spp=24,pct=100,blur=True,w=1920,h=804):
-    s=S();s.render.engine='CYCLES';c=s.cycles;c.device='CPU';c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.02;c.adaptive_min_samples=8;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='FAST';c.max_bounces=7;c.diffuse_bounces=2;c.glossy_bounces=3;c.transmission_bounces=6;c.transparent_max_bounces=10;c.volume_bounces=0
+    s=S();s.render.engine='CYCLES';c=s.cycles;c.device='CPU';c.samples=spp;c.use_adaptive_sampling=True;c.adaptive_threshold=.02;c.adaptive_min_samples=8;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.denoising_input_passes='RGB_ALBEDO_NORMAL';c.denoising_prefilter='ACCURATE';c.max_bounces=7;c.diffuse_bounces=2;c.glossy_bounces=3;c.transmission_bounces=6;c.transparent_max_bounces=10;c.volume_bounces=0
     c.caustics_reflective=False;c.caustics_refractive=False;c.sample_clamp_indirect=4;c.sample_clamp_direct=0;c.blur_glossy=.6;s.render.use_persistent_data=True;s.render.use_motion_blur=blur;s.render.motion_blur_shutter=.5;s.render.motion_blur_position='CENTER'
     c.pixel_filter_type='BLACKMAN_HARRIS';c.use_light_tree=False;s.render.resolution_x=w;s.render.resolution_y=h;s.render.resolution_percentage=pct;s.render.threads_mode='AUTO'
 def png(path,f,expo=0.,**k):

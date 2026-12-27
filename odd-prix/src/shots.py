@@ -45,17 +45,17 @@ def griddress(sh,crowdn=900,gate_y=-19):
     W.rocks(gap=36,cr=30);W.lamps();W.crowd(-34,30,crowdn);bevel(gate(gate_y))
 def crowdrev(ts):return lambda t:.16+sum(1.0*math.exp(-((t-a)/.16)**2) for a in ts)
 # ----------------------------------------------------------------
-def neon(sh,txt,loc,size,ev,col,e,font='anton-400.ttf',ext=.10,align='CENTER'):
+def neon(sh,txt,loc,size,ev,col,e,font='anton-400.ttf',ext=.10,align='CENTER',base=(.8,.8,.8)):
     """giant type standing in the world itself: it gets occluded, reflected and out of focus like everything else"""
-    m=pbr('neon'+txt[:3],(.8,.8,.8),.4,emis=col,es=e);t=text('neon_'+txt[:3],txt,font,size,m,ext=ext,loc=loc,rot=(R(90),0,R(180)),align=align)
+    m=pbr('neon'+txt[:3],base,.4,emis=col,es=e);t=text('neon_'+txt[:3],txt,font,size,m,ext=ext,loc=loc,rot=(R(90),0,R(180)),align=align)
     if ev:key(t,'hide_render',0,[0]+[f for f,_ in ev],[1]+[1-v for _,v in ev],'CONSTANT')
     return t
 def s01():
     sh=Shot('s01',103,['toilet','duck','piano','trolley','craft','gnome'],sun_az=208,grid=BOX,wet=.64);griddress(sh,1000)
     r=crowdrev((.9,2.3));still(sh,'duck',*GRID['duck'],r);still(sh,'toilet',*GRID['toilet'],crowdrev((.5,1.6,2.9)));still(sh,'craft',*GRID['craft']);still(sh,'trolley',*GRID['trolley'],r);still(sh,'gnome',*GRID['gnome']);idle_spider(sh,*GRID['piano'])
     camera(sh,lambda t:lerp((-1.9,16.6,.42),(.3,12.4,.95),ease(t/3.9)),lambda t:lerp((.2,-6,4.6),(0,-6,4.1),ease(t/3.5)),lens=27,f=5.6,focus=17,shake=.35)
-    fill((1.5,17,5.5),(0,-3,1.4),7,1500,(1,.80,.62));skyflash(sh,[(26,1,.8),(58,2,1.),(63,1,.6)]);groundfog(sh,-9,9,-24,8,rate=20,size=1.9)
-    neon(sh,'THE ODD PRIX',(0,-46,8.6),5.2,[(26,1),(28,0),(30,1),(32,0),(35,1)],(1.,.86,.62),3.2);return sh
+    fill((1.5,17,5.5),(0,-3,1.4),7,1500,(1,.80,.62));skyflash(sh,[(26,1,.8),(58,2,1.),(63,1,.6)]);groundfog(sh,-9,9,-24,8,rate=5.5,size=1.0,z=.1)
+    neon(sh,'THE ODD PRIX',(0,-46,11.4),7.7,[(26,1),(28,0),(30,1),(32,0),(35,1)],(1.,.62,.26),3.0,ext=.10);return sh
 def s08():
     F=[RUMBLE,(2,-9,9,18,60,.085,1.55)];n=93;sh=Shot('s08',n,['toilet','duck'],sun_az=292,F=F,wet=.82,yr=(-22,106),ppm=112);setdress(gap=20,seed=6)
     a=sims.run_vehicle('toilet',1.9,-2.5,21,n/24+.1,F=F,path=[(-1e4,1.9),(20,1.9),(45,1.2),(1e4,1.6)],speed=[(0,21),(1.2,21.5),(3,23)]);b=sims.run_vehicle('duck',-3.0,1.5,21,n/24+.1,F=F,path=[(-1e4,-3.0),(20,-2.8),(45,-2.3),(1e4,-2.9)],speed=[(0,21),(3,20.8)])
@@ -253,7 +253,7 @@ def s16():
         if abs(p[0]-X)<.72 and -4.6<p[1]<2.6:o.hide_render=True;o.animation_data_clear() if False else None
     P=np.array([(*gp(t),0) for t in sh.t]);u=np.linspace(0,1,len(P))[:,None];uu=u*u*(3-2*u)
     camera(sh,np.array([-2.15,4.7,.40])*(1-uu)+np.array([-1.75,3.9,.36])*uu,P*np.array([.8,.55,0])+np.array([.15,-.35,.62])*(1-uu)+np.array([.10,.05,.52])*uu,lens=lambda t:30,f=3.0,focus=P+np.array([0,0,.4]),shake=.35,lag=4.);skyfill((-.5,1,.45),3.6)
-    groundfog(sh,-9,9,-17,-3,rate=20,size=1.4,life=4.5,z=.5);rs=np.random.default_rng(1)
+    groundfog(sh,-9,9,-17,-3,rate=6,size=.9,life=4.5,z=.12);rs=np.random.default_rng(1)
     for a in range(1,len(sh.fr)):
         if sh.t[a]<1.1:add(sh,a,p0=(-7,-9,.6),p1=(7,-6,2.2),v=(.3,.25,-.1),spread=.5,life=3.,size=.85,type=4,rate=170*(1.1-sh.t[a]),jit=1.6)
         for q,(x,y) in enumerate(((1.0,-3.6),(-2.,-10.5),(4.5,-10.5))):add(sh,a,p0=(x,y,1.2),v=(.12,.1,.9),spread=.25,life=2.6,size=.20,type=6,rate=16,jit=.25)
@@ -276,7 +276,7 @@ def s17():
     camera(sh,lambda t:lerp((1.05,3.9,.98),(.62,2.95,1.22),ease(t/6.0)),lambda t:lerp((0,0,1.13),(0,0,1.38),ease(t/5.2)),lens=40,f=2.2,focus=lambda t:4.0-1.0*ease(t/6.0),shake=.3);skyfill((.5,1,.4),2.4)
     for a in range(1,len(sh.fr)):add(sh,a,p0=(-4,-3.5,4.2),p1=(4,2.2,4.2),v=(0,.1,-1.),spread=.8,life=6.2,size=.013,type=7,rate=420,jit=1.8,var=.3)
     for a in range(1,3):add(sh,a,p0=(-3,-3,2.4),p1=(3,2,3.4),v=(0,.1,-1.),spread=.8,life=6.2,size=.013,type=7,rate=9000,jit=2.6,var=.3)
-    neon(sh,'WINNER',(0,-9,.75),4.1,None,(1.,.84,.55),1.6);
+    for w_,x_ in (('WIN',.75),('NER',-4.95)):neon(sh,w_,(x_,-9,2.15),4.4,None,(.0,.40,.34),1.,ext=.06,base=(.0,.05,.045))
     skyflash(sh,[(34,1,.7)]);return sh
 SH={k:v for k,v in globals().items() if k[0]=='s' and k[1:].isdigit()}
 def run(name,mode,args):
