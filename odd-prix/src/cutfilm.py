@@ -10,13 +10,13 @@ def layer(draw):
 def lower(num,name,sub,right=False):
     """number block + name + dry fact, bottom corner, safe margins"""
     def d(g):
-        x=96*ss if not right else (W-96)*ss;y=640*ss;f1,f2,f3=ft(AN,64),ft(AN,40),ft(BB,30);wn=g.textlength(num,font=f1) if num else 0;w2=max(g.textlength(name,font=f2),g.textlength(sub,font=f3));pad=20*ss;bw=wn+2*pad if num else 0
+        x=96*ss if not right else (W-96)*ss;y=640*ss;f1,f2,f3=ft(AN,64),ft(AN,40),ft(BB,36);wn=g.textlength(num,font=f1) if num else 0;w2=max(g.textlength(name,font=f2),g.textlength(sub,font=f3));pad=20*ss;bw=wn+2*pad if num else 0
         if right:x=x-(bw+(pad if num else 0)+w2)
         if num:g.rectangle((x,y,x+bw,y+92*ss),fill=(255,196,64,255));g.text((x+pad,y+46*ss),num,font=f1,fill=(20,14,8,255),anchor='lm')
         x2=x+bw+(pad if num else 0)
         for o,a in ((3,110),(6,60)):g.text((x2+o,y+20*ss+o),name,font=f2,fill=(0,0,0,a),anchor='lm')
-        g.text((x2,y+20*ss),name,font=f2,fill=(255,255,255,255),anchor='lm');g.text((x2+2,y+68*ss+3),sub,font=f3,fill=(0,0,0,130),anchor='lm');g.text((x2,y+68*ss),sub,font=f3,fill=(255,224,170,255),anchor='lm')
-    return layer(d)
+        g.text((x2,y+20*ss),name,font=f2,fill=(255,255,255,255),anchor='lm');g.text((x2+2,y+68*ss+3),sub,font=f3,fill=(0,0,0,130),anchor='lm');g.text((x2,y+68*ss),sub,font=f3,fill=(255,240,212,255),anchor='lm')
+    c,m=layer(d);sh=np.clip(cv2.GaussianBlur(m[...,0],(0,0),16)*1.5+cv2.GaussianBlur(m[...,0],(0,0),4)*.7,0,.62)[...,None];a=m+sh*(1-m);return c*m/np.maximum(a,1e-4),a   # soft shadow keeps it readable on bright ground
 LT={'s02':(('2','TOILET','6 LITRES PER FLUSH'),10,58,True),'s03':(('88','GRAND PIANO','6 LEGS. NO BRAKES.'),6,38,False),'s04':(('51','FLYING SAUCER','HAS A LICENCE'),6,38,False),'s05':(('?','GNOME','ON A ROBOT VACUUM'),12,49,False),'s17':(('1','GNOME','TOP SPEED 3.7 KM/H'),74,148,False)}
 _L={}
 def overlay(x,s,f):
