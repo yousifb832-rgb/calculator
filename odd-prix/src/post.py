@@ -49,7 +49,7 @@ void main(){vec2 s=gl_FragCoord.xy/res;float zs=texture(zb,s).r;int ty=int(C.x+.
   c=al*(amb*(.55+.45*n.y)+ambd*.35+sunC*(w*.16+back*.55*(1.-.55*t.a))+fl*.5);o=vec4(c*a,a);return;}
  float d;if(ty==2){d=exp(-dot(uv,uv)*2.6);vec3 h=mix(vec3(1.,.22,.03),vec3(1.,.82,.52),1.-C.y);o=vec4(h*d*C.z*k*30.*(1.-C.y*.7),0.);return;}
  vec2 e=vec2((abs(uv.x)-(1.-D.x))/D.x,uv.y);if(e.x<0.)e.x=0.;float r=length(e);float disc=smoothstep(1.,.82,r)*(.75+.5*smoothstep(.55,.95,r));d=mix(exp(-r*r*2.3),disc,bok);if(ty==0){float big=smoothstep(.75,2.4,D.y);float en=1.-pow(abs(uv.x),3.);d=mix(d,(.24*exp(-uv.y*uv.y*2.2)+.5*exp(-pow((uv.y-.3)/.2,2.))*(1.-.6*bok))*en,big);}float a=d*C.z*k;if(a<.002)discard;
- if(ty==7){float h=fract(D.z*7.3);vec3 q=clamp(abs(fract(h+vec3(0,.33,.67))*6.-3.)-1.,0.,1.);float fl_=abs(sin(C.y*46.+D.z*40.));vec3 c7=mix(q,vec3(1),.12)*(amb*1.6+sunC*.55*fl_+fl)*(.35+.65*fl_);float e7=max(abs(uv.x),abs(uv.y)*(1.+2.5*(1.-fl_)));float w7=.05+.55*bok;float a7=(1.-smoothstep(.9-w7,.9,e7))*min(C.z*mix(2.6,1.7,bok),1.)*k;o=vec4(c7*a7,a7);return;}
+ if(ty==7){float h=fract(D.z*7.3);vec3 q=clamp(abs(fract(h+vec3(0,.33,.67))*6.-3.)-1.,0.,1.);float fl_=abs(sin(C.y*46.+D.z*40.));vec3 c7=mix(q,vec3(1),.12)*(amb*1.6+sunC*.55*fl_+fl)*(.35+.65*fl_);float e7=max(abs(uv.x),abs(uv.y)*min(1.+2.5*(1.-fl_),max(1.,D.y/1.25)));float w7=max(.05,1.6*fwidth(e7))+.55*bok;float a7=(1.-smoothstep(.9-w7,.9,e7))*min(C.z*mix(2.6,1.7,bok),1.)*k;o=vec4(c7*a7,a7);return;}
  float back=ph(max(0.,-sunV.z),.72);vec3 sw=mix(sunC,vec3(dot(sunC,vec3(.4))),.45);vec3 c=amb*1.35+sw*(.10+back*1.05)+fl*.8;if(ty==5){c=(amb+sunC*.2)*vec3(.16,.13,.11);}a*=ty==5?1.:.62;o=vec4(c*a,a*(ty==5?.95:.45));}
 '''
 class Comp:
@@ -112,7 +112,17 @@ def finish(x,expo=0.,seed=0,vig=.30,sat=1.05,grain=.0095,ca=.0012,sharpen=.35,ga
 AMB=np.array([.17,.20,.26]);AMBD=np.array([.16,.12,.10]);SUNC=np.array([5.2,2.65,1.05])*.62
 PRE={'s02','s08','s09','s10','s11','s12','s13','s14'}
 # colourist's power window: a soft pool of extra exposure that follows a subject. shot -> (whole-shot stops, window stops, radius in metres, world position over time)
-WIN={'s16':(.30,.85,.80,lambda t:(-.95+.10*np.sin(t*1.25)-.03*t,-3.9+1.02*t,.50))}
+WIN={'s16':(.30,.85,.80,lambda t:(-.95+.10*np.sin(t*1.25)-.03*t,-3.9+1.02*t,.50)),'s17':(.0,.55,.62,lambda t:(0.,0.,1.42))}
+_S=None
+def tubes(rgb,z,m,i):
+    """podium sign: glowing neon tubes laid inside the true letter outlines (tex/sign.npz, from signgeo.py), projected through the shot camera and hidden by whatever stands in front"""
+    global _S
+    if _S is None:_S=dict(np.load(ROOT+'tex/sign.npz'))
+    h,w=rgb.shape[:2];q=2;M=m['cam']['M'][i];fx=m['cam']['lens'][i]/18.;fy=fx*w/h;X,Y=np.meshgrid(((np.arange(w*q)+.5)/(w*q)*2-1)/fx,(1-(np.arange(h*q)+.5)/(h*q)*2)/fy);D=np.stack([X,Y,-np.ones_like(X)],2)@M[:3,:3].T;o=M[:3,3];t=(-8.92-o[1])/np.where(abs(D[...,1])<1e-6,-1e-6,D[...,1]);t=np.where(t>0,t,1e4)
+    px=float(_S['ppm']);d=cv2.remap(_S['d'],((_S['x1']-(o[0]+t*D[...,0]))*px).astype('f4'),((_S['z1']-(o[2]+t*D[...,2]))*px).astype('f4'),cv2.INTER_LINEAR,borderValue=0)
+    f=lambda y:cv2.resize(y.astype('f4'),(w,h),interpolation=cv2.INTER_AREA)[...,None];zz=cv2.medianBlur(fixz(np.minimum(z,3e3).astype('f4')),5);vis=cv2.GaussianBlur((zz>cv2.resize(t.astype('f4'),(w,h),interpolation=cv2.INTER_AREA)-.6).astype('f4'),(0,0),1.)[...,None]
+    c=.088;core=f(np.exp(-((d-c)/.0145)**2)*(d>0))*vis;halo=f(np.exp(-((d-c)/.05)**2)*(d>0))*vis;ins=f(np.clip(d/.03,0,1))*vis
+    return rgb*(1-.45*ins)+core*np.array([1.9,3.6,3.3],'f4')+halo*np.array([.02,.42,.37],'f4')
 def window(x,m,i,name):
     if name not in WIN:return x
     e,st,R,pos=WIN[name];M=np.linalg.inv(m['cam']['M'][i]);q=M@np.array([*pos(i/m['rate']/24*m['ts']),1.]);d=-q[2];h,w=x.shape[:2];fx=m['cam']['lens'][i]/18.
@@ -137,6 +147,6 @@ def shot(name,frames=None,out=None,grade=True,sub=2,preview=None):
         if i%RT==0 and (i//RT+1) in fr:
             f=i//RT+1;p=ROOT+f'out/{name}/f{f:04d}.exr';rgb,z,wet=load(p)
             if C is None:C=Comp(rgb.shape[1],rgb.shape[0])
-            fl=np.array([.55,.72,1.])*float(m['flash'][i])*3.;x,k=C.draw(sims,rgb,z,wet,m['cam'],i,m,AMB,AMBD,SUNC,fl,.5/24*m['ts']);x=window(x,m,i,name);y=finish(x,.55+m['expo'],seed=f*13+7);cv2.imwrite(f'{out}/{f:04d}.png',(y[...,::-1]*255+np.random.default_rng(f).random(y.shape)-.5).clip(0,255).astype('u1'),[cv2.IMWRITE_PNG_COMPRESSION,2])
+            fl=np.array([.55,.72,1.])*float(m['flash'][i])*3.;rgb=tubes(rgb,z,m,i) if name=='s17' else rgb;x,k=C.draw(sims,rgb,z,wet,m['cam'],i,m,AMB,AMBD,SUNC,fl,.5/24*m['ts']);x=window(x,m,i,name);y=finish(x,.55+m['expo'],seed=f*13+7);cv2.imwrite(f'{out}/{f:04d}.png',(y[...,::-1]*255+np.random.default_rng(f).random(y.shape)-.5).clip(0,255).astype('u1'),[cv2.IMWRITE_PNG_COMPRESSION,2])
     print(name,'graded',len(fr),'particles',k,'t',round(time.time()-t0,1),flush=True)
 if __name__=='__main__':shot(sys.argv[1],[int(a) for a in sys.argv[2:]] or None)
