@@ -111,6 +111,12 @@ def finish(x,expo=0.,seed=0,vig=.30,sat=1.05,grain=.0095,ca=.0012,sharpen=.35,ga
     return np.clip(y,0,1)
 AMB=np.array([.17,.20,.26]);AMBD=np.array([.16,.12,.10]);SUNC=np.array([5.2,2.65,1.05])*.62
 PRE={'s02','s08','s09','s10','s11','s12','s13','s14'}
+# colourist's power window: a soft pool of extra exposure that follows a subject. shot -> (whole-shot stops, window stops, radius in metres, world position over time)
+WIN={'s16':(.30,.85,.80,lambda t:(-.95+.10*np.sin(t*1.25)-.03*t,-3.9+1.02*t,.50))}
+def window(x,m,i,name):
+    if name not in WIN:return x
+    e,st,R,pos=WIN[name];M=np.linalg.inv(m['cam']['M'][i]);q=M@np.array([*pos(i/m['rate']/24*m['ts']),1.]);d=-q[2];h,w=x.shape[:2];fx=m['cam']['lens'][i]/18.
+    cx=(q[0]/d*fx*.5+.5)*w;cy=(.5-q[1]/d*fx*.5*w/h)*h;rr=R/d*fx*.5*w;Y,X=np.mgrid[:h,:w].astype('f4');g=np.exp(-((X-cx)**2+((Y-cy)*.8)**2)/(rr*rr));return x*(2.**(e+st*g))[...,None].astype('f4')
 def shot(name,frames=None,out=None,grade=True,sub=2,preview=None):
     m=pickle.load(open(ROOT+f'out/{name}/meta.pkl','rb'));RT=m['rate'];n=m['n'];S=PT.Sim(420000,seed=3);sims=[S];fog=m.get('fog');out=out or ROOT+f'out/{name}/g';os.makedirs(out,exist_ok=True);C=None;dt=m['ts']/24/RT/sub;em=m['em'];fr=set(frames or range(1,n+1));last=max(fr)
     if fog:
@@ -131,6 +137,6 @@ def shot(name,frames=None,out=None,grade=True,sub=2,preview=None):
         if i%RT==0 and (i//RT+1) in fr:
             f=i//RT+1;p=ROOT+f'out/{name}/f{f:04d}.exr';rgb,z,wet=load(p)
             if C is None:C=Comp(rgb.shape[1],rgb.shape[0])
-            fl=np.array([.55,.72,1.])*float(m['flash'][i])*3.;x,k=C.draw(sims,rgb,z,wet,m['cam'],i,m,AMB,AMBD,SUNC,fl,.5/24*m['ts']);y=finish(x,.55+m['expo'],seed=f*13+7);cv2.imwrite(f'{out}/{f:04d}.png',(y[...,::-1]*255+np.random.default_rng(f).random(y.shape)-.5).clip(0,255).astype('u1'),[cv2.IMWRITE_PNG_COMPRESSION,2])
+            fl=np.array([.55,.72,1.])*float(m['flash'][i])*3.;x,k=C.draw(sims,rgb,z,wet,m['cam'],i,m,AMB,AMBD,SUNC,fl,.5/24*m['ts']);x=window(x,m,i,name);y=finish(x,.55+m['expo'],seed=f*13+7);cv2.imwrite(f'{out}/{f:04d}.png',(y[...,::-1]*255+np.random.default_rng(f).random(y.shape)-.5).clip(0,255).astype('u1'),[cv2.IMWRITE_PNG_COMPRESSION,2])
     print(name,'graded',len(fr),'particles',k,'t',round(time.time()-t0,1),flush=True)
 if __name__=='__main__':shot(sys.argv[1],[int(a) for a in sys.argv[2:]] or None)
