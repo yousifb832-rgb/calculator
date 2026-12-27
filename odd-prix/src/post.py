@@ -33,21 +33,21 @@ void main(){uint id=ord[gl_InstanceID];P o=q[id];int ty=int(o.a.y+.5);float age=
  if(sf){r+=cr*.7;float an=o.a.w+(o.a.z-.5)*u*2.2;mat2 R=mat2(cos(an),sin(an),-sin(an),cos(an));vec2 st=(pb-pa)*.5;gl_Position=vec4((pm+R*(c*r))/px,0,1);
    if(ty==1)al=.075*smoothstep(0.,.10,u)*pow(1.-u,1.5);if(ty==6)al=.16*smoothstep(0.,.1,u)*pow(1.-u,1.2);if(ty==4)al=.075*smoothstep(0.,.12,u)*pow(1.-u,1.2);if(ty==3)al=.55*pow(1.-u,1.2);al*=smoothstep(.12,1.6,z);D=vec3(cos(an),sin(an),o.a.z);}
  else{float r0=max(r,.72*pxh);al=min(1.,(r*r)/(r0*r0))*(ty==2?2.2:1.);float R=r0+cr;al*=(r0*r0)/(R*R);bok=smoothstep(1.5,5.,cr/pxh);vec2 d=pb-pa;float L=length(d);vec2 t=L>1e-5?d/L:vec2(1,0);vec2 n=vec2(-t.y,t.x);
-   al*=min(1.,2.*R/(L+2.*R)*1.35);gl_Position=vec4((pm+t*c.x*(R+L*.5)+n*c.y*R)/px,0,1);D=vec3(R/(R+L*.5),0,o.a.z);if(ty!=2&&ty!=5&&ty!=7)al*=1.-.55*u;}
+   al*=min(1.,2.*R/(L+2.*R)*1.35);gl_Position=vec4((pm+t*c.x*(R+L*.5)+n*c.y*R)/px,0,1);D=vec3(R/(R+L*.5),R/pxh,o.a.z);if(ty!=2&&ty!=5&&ty!=7)al*=1.-.55*u;}
  C=vec4(float(ty),u,al,p.z);}
 '''
 FS='''#version 430
 uniform sampler2D puff,zb,wetm;uniform vec3 sunV,sunC,amb,ambd,fl;uniform float mir,expl;uniform vec2 res;in vec2 uv;flat in vec4 C;flat in vec3 D;in float vz;flat in float bok;out vec4 o;
 float ph(float c,float g){return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.25;}
 void main(){vec2 s=gl_FragCoord.xy/res;float zs=texture(zb,s).r;int ty=int(C.x+.5);bool sf=(ty==1||ty==4||ty==3||ty==6);float soft=sf?(ty==3?.25:1.1):.22;float k=1.;
- if(mir>.5){k=texture(wetm,s).r*(sf?.30:.35);if(k<.01)discard;}else{k=clamp((zs-vz)/soft+(sf?0.:.5),0.,1.);if(k<=0.)discard;}
+ if(mir>.5){k=texture(wetm,s).r*(sf?.30:.35);if(k<.01)discard;}else{if(sf)k=clamp((zs-vz)/soft,0.,1.);else{k=0.;for(int q=0;q<8;q++){float an=2.39996*float(q);float rr=.7+2.9*sqrt(float(q)/8.);k+=clamp((texture(zb,(gl_FragCoord.xy+vec2(cos(an),sin(an))*rr)/res).r-vz)/soft+.5,0.,1.);}k/=8.;}if(k<=0.)discard;}
  if(sf){float id=floor(D.z*15.99);vec2 q=(vec2(mod(id,4.),floor(id/4.))+uv*.5*.985+.5)/4.;vec4 t=texture(puff,q);float a=t.a*C.z*k;if(a<.002)discard;
   vec3 n=t.rgb*2.-1.;n.xy=mat2(D.x,D.y,-D.y,D.x)*n.xy;vec3 c;
   if(ty==3){float h=1.-C.y;vec3 f=mix(vec3(1.,.16,.02),mix(vec3(1.,.55,.16),vec3(.45,.65,1.),smoothstep(.78,1.,h)),smoothstep(.2,.8,h));o=vec4(f*a*9.*h,0.);return;}
   float w=clamp(dot(n,sunV)*.6+.4,0.,1.);float back=ph(max(0.,-sunV.z),.55);vec3 al=ty==1?vec3(.92,.94,.97):ty==6?vec3(.10,.09,.09):vec3(.62,.54,.48);
   c=al*(amb*(.55+.45*n.y)+ambd*.35+sunC*(w*.16+back*.55*(1.-.55*t.a))+fl*.5);o=vec4(c*a,a);return;}
  float d;if(ty==2){d=exp(-dot(uv,uv)*2.6);vec3 h=mix(vec3(1.,.22,.03),vec3(1.,.82,.52),1.-C.y);o=vec4(h*d*C.z*k*30.*(1.-C.y*.7),0.);return;}
- vec2 e=vec2((abs(uv.x)-(1.-D.x))/D.x,uv.y);if(e.x<0.)e.x=0.;float r=length(e);float disc=smoothstep(1.,.82,r)*(.75+.5*smoothstep(.55,.95,r));d=mix(exp(-r*r*2.3),disc,bok);float a=d*C.z*k;if(a<.002)discard;
+ vec2 e=vec2((abs(uv.x)-(1.-D.x))/D.x,uv.y);if(e.x<0.)e.x=0.;float r=length(e);float disc=smoothstep(1.,.82,r)*(.75+.5*smoothstep(.55,.95,r));d=mix(exp(-r*r*2.3),disc,bok);if(ty==0){float big=smoothstep(.75,2.4,D.y);float en=1.-pow(abs(uv.x),3.);d=mix(d,(.24*exp(-uv.y*uv.y*2.2)+.5*exp(-pow((uv.y-.3)/.2,2.))*(1.-.6*bok))*en,big);}float a=d*C.z*k;if(a<.002)discard;
  if(ty==7){float h=fract(D.z*7.3);vec3 q=clamp(abs(fract(h+vec3(0,.33,.67))*6.-3.)-1.,0.,1.);float fl_=abs(sin(C.y*46.+D.z*40.));vec3 c7=mix(q,vec3(1),.12)*(amb*1.6+sunC*.55*fl_+fl)*(.35+.65*fl_);float e7=max(abs(uv.x),abs(uv.y)*(1.+2.5*(1.-fl_)));float w7=.05+.55*bok;float a7=(1.-smoothstep(.9-w7,.9,e7))*min(C.z*mix(2.6,1.7,bok),1.)*k;o=vec4(c7*a7,a7);return;}
  float back=ph(max(0.,-sunV.z),.72);vec3 sw=mix(sunC,vec3(dot(sunC,vec3(.4))),.45);vec3 c=amb*1.35+sw*(.10+back*1.05)+fl*.8;if(ty==5){c=(amb+sunC*.2)*vec3(.16,.13,.11);}a*=ty==5?1.:.62;o=vec4(c*a,a*(ty==5?.95:.45));}
 '''
@@ -59,7 +59,7 @@ class Comp:
             if a in s.pr:s.pr[a].value=b if not isinstance(b,np.ndarray) else tuple(b.ravel().tolist())
     def draw(s,sim,rgb,z,wet,cam,i,m,amb,ambd,sunc,fl,shut,mirror=True):
         """cam: meta camera; i: record index of this frame"""
-        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=cv2.medianBlur(fixz(np.minimum(z,3e3).astype('f4')),5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());s.wt.write(np.ascontiguousarray(wet[::-1]).astype('f4').tobytes());s.fbo.use();c.enable(moderngl.BLEND)
+        c=s.c;w,h=s.w,s.h;s.tex.write(np.dstack([rgb[::-1],np.ones((h,w),'f4')]).astype('f4').tobytes());zz=fixz(np.minimum(z,3e3).astype("f4"));zz=cv2.medianBlur(cv2.medianBlur(cv2.medianBlur(zz,5),5),5);s.z.write(np.ascontiguousarray(zz[::-1]).tobytes());s.wt.write(np.ascontiguousarray(wet[::-1]).astype('f4').tobytes());s.fbo.use();c.enable(moderngl.BLEND)
         K=cam['M'];j=lambda q:K[int(np.clip(q,0,len(K)-1))];mid=j(i)
         def interp(q): # camera at fractional record
             a=int(np.floor(q));f=q-a;A,B=j(a),j(a+1);X=A*(1-f)+B*f;U,_,Vt=np.linalg.svd(X[:3,:3]);X=X.copy();X[:3,:3]=U@Vt;return np.linalg.inv(X)
