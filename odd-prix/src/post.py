@@ -113,7 +113,7 @@ def finish(x,expo=0.,seed=0,vig=.30,sat=1.05,grain=.0095,ca=.0012,sharpen=.35,ga
 AMB=np.array([.17,.20,.26]);AMBD=np.array([.16,.12,.10]);SUNC=np.array([5.2,2.65,1.05])*.62
 PRE={'s02','s08','s09','s10','s11','s12','s13','s14'}
 # colourist's power window: a soft pool of extra exposure that follows a subject. shot -> (whole-shot stops, window stops, radius in metres, world position over time)
-WIN={'s16':(.30,.85,.80,lambda t:(-.95+.10*np.sin(t*1.25)-.03*t,-3.9+1.02*t,.50)),'s17':(.0,.55,.62,lambda t:(0.,0.,1.42))}
+WIN={'s04':(.10,.95,.27,lambda t:(-1.6,-3.2,1.63)),'s16':(.30,.85,.80,lambda t:(-.95+.10*np.sin(t*1.25)-.03*t,-3.9+1.02*t,.50)),'s17':(.0,.55,.62,lambda t:(0.,0.,1.42))}
 _S=None
 def tubes(rgb,z,m,i):
     """podium sign: glowing neon tubes laid inside the true letter outlines (tex/sign.npz, from signgeo.py), projected through the shot camera and hidden by whatever stands in front"""
