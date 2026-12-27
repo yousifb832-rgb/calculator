@@ -22,7 +22,7 @@ def atlas():
     np.save(f,A);return A
 VS='''#version 430
 struct P{vec4 p;vec4 v;vec4 a;};layout(std430,binding=0) readonly buffer B{P q[];};layout(std430,binding=2) readonly buffer O{uint ord[];};
-uniform mat4 V0,V1,V2;uniform vec2 F;uniform float mir,asp,shut,foc,coc,ratio,pxh;uniform int soft;out vec2 uv;flat out vec4 C;flat out vec3 D;out float vz;flat out float bok;
+uniform mat4 V0,V1,V2;uniform vec2 F;uniform float mir,asp,shut,foc,coc,ratio,pxh;uniform int soft;uniform sampler2D zb;out vec2 uv;flat out vec4 C;flat out vec3 D;out float vz;flat out float bok;
 void main(){uint id=ord[gl_InstanceID];P o=q[id];int ty=int(o.a.y+.5);float age=o.p.w,life=o.v.w,u=clamp(age/max(life,1e-3),0,1);vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;bool sf=(ty==1||ty==4||ty==3||ty==6);
  if(o.a.x<=0.||age>=life||sf!=(soft==1)){gl_Position=vec4(9,9,9,1);return;}
  vec3 p=o.p.xyz,v=o.v.xyz;if(mir>.5){p.z=-p.z;v.z=-v.z;}
@@ -34,6 +34,7 @@ void main(){uint id=ord[gl_InstanceID];P o=q[id];int ty=int(o.a.y+.5);float age=
    if(ty==1)al=.075*smoothstep(0.,.10,u)*pow(1.-u,1.5);if(ty==6)al=.16*smoothstep(0.,.1,u)*pow(1.-u,1.2);if(ty==4)al=.075*smoothstep(0.,.12,u)*pow(1.-u,1.2);if(ty==3)al=.55*pow(1.-u,1.2);al*=smoothstep(.12,1.6,z);D=vec3(cos(an),sin(an),o.a.z);}
  else{float r0=max(r,.72*pxh);al=min(1.,(r*r)/(r0*r0))*(ty==2?2.2:1.);float R=r0+cr;al*=(r0*r0)/(R*R);bok=smoothstep(1.5,5.,cr/pxh);vec2 d=pb-pa;float L=length(d);vec2 t=L>1e-5?d/L:vec2(1,0);vec2 n=vec2(-t.y,t.x);
    al*=min(1.,2.*R/(L+2.*R)*1.35);gl_Position=vec4((pm+t*c.x*(R+L*.5)+n*c.y*R)/px,0,1);D=vec3(R/(R+L*.5),R/pxh,o.a.z);if(ty!=2&&ty!=5&&ty!=7)al*=1.-.55*u;}
+ if(mir>.5){vec3 t=(V1*vec4(o.p.xyz,1)).xyz;vec2 q=t.xy/-t.z*F;if(-t.z>.1&&abs(q.x)<1.&&abs(q.y)<1.)al*=1.-smoothstep(.4,1.6,-t.z-textureLod(zb,q*.5+.5,0.).r);}  // spray hidden behind something solid has no reflection either
  C=vec4(float(ty),u,al,p.z);}
 '''
 FS='''#version 430
